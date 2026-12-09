@@ -256,10 +256,10 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("paths", nargs="*", type=Path)
-    ap.add_argument("--const", action="store_true")
-    ap.add_argument("--class", dest="classes", action="store_true")
-    ap.add_argument("--function", action="store_true")
-    ap.add_argument("--import", dest="imports", action="store_true")
+    ap.add_argument("-c", "--const", action="store_true")
+    ap.add_argument("-C", "--class", dest="classes", action="store_true")
+    ap.add_argument("-f", "--function", action="store_true")
+    ap.add_argument("-i", "--import", dest="imports", action="store_true")
     args = ap.parse_args()
 
     want = _select_kinds(args)

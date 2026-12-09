@@ -1998,7 +1998,7 @@ Examples:
     parser.add_argument("target", nargs="?", default="", help="Optional path for check / import-config")
     parser.add_argument("--label", "-l", default="", help="Label for this backup")
     parser.add_argument("--name", "-n", default="", help="Backup name to restore / delete")
-    parser.add_argument("--lines", default=40, type=int, help="Lines to show in logs")
+    parser.add_argument("-L", "--lines", default=40, type=int, help="Lines to show in logs")
     parser.add_argument("--version", "-v", action="store_true", help="Print version and exit")
 
     args = parser.parse_args()

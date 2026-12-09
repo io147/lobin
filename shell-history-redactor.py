@@ -763,14 +763,15 @@ def build_parser() -> argparse.ArgumentParser:
         prog="shell-history-redactor",
         description="Scrub secrets out of bash/zsh history files.",
     )
-    p.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    p.add_argument("-v", "--version", action="version", version=f"%(prog)s {VERSION}")
     sub = p.add_subparsers(dest="command", required=True)
 
     sp = sub.add_parser("scan", help="List findings (never writes)")
     sp.add_argument("files", nargs="*", help="History files (default: auto-discover)")
-    sp.add_argument("--since", help="Only entries newer than e.g. 90d, 2w, 12h")
-    sp.add_argument("--json", action="store_true")
+    sp.add_argument("-s", "--since", help="Only entries newer than e.g. 90d, 2w, 12h")
+    sp.add_argument("-j", "--json", action="store_true")
     sp.add_argument(
+        "-m",
         "--min-confidence",
         choices=("high", "medium", "low"),
         default="medium",
@@ -779,12 +780,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     rp = sub.add_parser("redact", help="Rewrite history with secrets replaced")
     rp.add_argument("files", nargs="*", help="History files (default: auto-discover)")
-    rp.add_argument("--in-place", action="store_true")
-    rp.add_argument("--backup", action="store_true", default=True)
-    rp.add_argument("--no-backup", action="store_false", dest="backup")
-    rp.add_argument("--yes", action="store_true")
-    rp.add_argument("--force", action="store_true")
+    rp.add_argument("-i", "--in-place", action="store_true")
+    rp.add_argument("-b", "--backup", action="store_true", default=True)
+    rp.add_argument("-n", "--no-backup", action="store_false", dest="backup")
+    rp.add_argument("-y", "--yes", action="store_true")
+    rp.add_argument("-f", "--force", action="store_true")
     rp.add_argument(
+        "-M",
         "--min-confidence",
         choices=("high", "medium"),
         default="high",

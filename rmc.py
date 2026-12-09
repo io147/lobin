@@ -400,7 +400,8 @@ def results(workers: int) -> Iterator[Result]:
     sys.stderr.flush()
     gc.freeze()
     with mp.get_context("fork").Pool(count, signal.signal, (signal.SIGINT, signal.SIG_IGN)) as pool:
-        yield from pool.imap_unordered(process, order, chunksize=chunk        pool.close()
+        yield from pool.imap_unordered(process, order, chunksize=chunk)
+        pool.close()
         pool.join()
 
 

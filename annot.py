@@ -4659,72 +4659,85 @@ def build_parser() -> argparse.ArgumentParser:
         help="run inference without writing any files to disk",
     )
     ap.add_argument(
+        "-c",
         "--check",
         action="store_true",
         help="check if files would change without writing; exit 1 if needed",
     )
     ap.add_argument(
+        "-b",
         "--backup",
         action="store_true",
         help="write a .bak backup copy before overwriting a modified file",
     )
     ap.add_argument(
+        "-d",
         "--diff",
         action="store_true",
         help="print a colored unified diff of annotation changes",
     )
     ap.add_argument(
+        "-D",
         "--diff-context",
         type=int,
         default=3,
         help="number of context lines in unified diff (default: 3)",
     )
     ap.add_argument(
+        "-C",
         "--color",
         choices=("auto", "always", "never"),
         default="auto",
         help="colorize --diff and log output (default: auto)",
     )
     ap.add_argument(
+        "-s",
         "--style",
         choices=("auto", "pep604", "optional"),
         default="auto",
         help="override union-with-None style (default: auto-detect per file)",
     )
     ap.add_argument(
+        "-N",
         "--no-future",
         action="store_true",
         help="do not insert 'from __future__ import annotations' for PEP 604 unions",
     )
     ap.add_argument(
+        "-i",
         "--include",
         action="append",
         default=[],
         help="only process files matching glob pattern (repeatable)",
     )
     ap.add_argument(
+        "-e",
         "--exclude",
         action="append",
         default=[],
         help="glob pattern or directory name to exclude (repeatable)",
     )
     ap.add_argument(
+        "-o",
         "--no-default-excludes",
         action="store_true",
         help="do not skip standard ignored directories (.git, .venv, __pycache__, ...)",
     )
     ap.add_argument(
+        "-m",
         "--max-file-size",
         type=int,
         default=DEFAULT_MAX_FILE_KB,
         help=f"skip files larger than N KB (0 disables, default: {DEFAULT_MAX_FILE_KB})",
     )
     ap.add_argument(
+        "-J",
         "--json",
         default="",
         help="write JSON report to path (or '-' for stdout)",
     )
     ap.add_argument(
+        "-l",
         "--limit",
         type=int,
         default=0,
@@ -4738,6 +4751,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="parallel workers (0 for auto, default: 4)",
     )
     ap.add_argument(
+        "-B",
         "--backend",
         choices=("auto", "process", "thread", "serial"),
         default="auto",
@@ -4750,50 +4764,60 @@ def build_parser() -> argparse.ArgumentParser:
         help="show a rich progress bar",
     )
     ap.add_argument(
+        "-P",
         "--passes",
         type=int,
         default=DEFAULT_PASSES,
         help="max inference passes per file (default: 6)",
     )
     ap.add_argument(
+        "-f",
         "--fail-fast",
         action="store_true",
         help="stop processing on the first file error",
     )
     ap.add_argument(
+        "-a",
         "--cache-dir",
         type=Path,
         default=default_cache_dir(),
         help="cache & job state directory (default: ~/.cache/annot)",
     )
     ap.add_argument(
+        "-O",
         "--no-cache",
         action="store_true",
         help="disable reading from and writing to the inference cache",
     )
     ap.add_argument(
+        "-L",
         "--clear-cache",
         action="store_true",
         help="clear stored cache before running",
     )
     ap.add_argument(
+        "-r",
         "--resume",
+        "-t",
         "--continue",
         dest="resume",
         action="store_true",
         help="resume an interrupted job saved in the cache directory",
     )
     ap.add_argument(
+        "-F",
         "--fresh",
         action="store_true",
         help="discard any previous incomplete job state and start fresh",
     )
     ap.add_argument(
+        "-g",
         "--log-file",
         default="",
         help="write loguru debug logs to a file",
     )
     ap.add_argument(
+        "-S",
         "--stats",
         action="store_true",
         help="print timing and cache performance summary",

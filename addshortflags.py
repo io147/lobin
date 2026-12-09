@@ -2,7 +2,6 @@
 from __future__ import annotations
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-import contextlib
 import dataclasses
 import difflib
 import fnmatch
@@ -43,6 +42,7 @@ DEFAULT_INCLUDES: tuple[str, ...] = ("*.py",)
 DEFAULT_BACKUP_SUFFIX = ".bak"
 DEFAULT_FILE_TIMEOUT = 30.0
 SUPPORTED_FRAMEWORKS: frozenset[str] = frozenset({"argparse", "click", "typer"})
+RESERVED_SHORT_FLAGS: frozenset[str] = frozenset({"-h"})
 OPTION_CALL_NAMES: frozenset[str] = frozenset({"add_argument", "option", "Option"})
 ALIAS_STRATEGIES: tuple[str, ...] = ("first-letter", "sequential", "alphabetical")
 ANSI_COLORS: dict[str, str] = {
@@ -126,14 +126,14 @@ def _pick_short_flag(long_flag: str, used: set[str], strategy: str = "first-lett
     if strategy == "alphabetical":
         for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
             candidate = f"-{ch}"
-            if candidate not in used:
+            if candidate not in used and candidate not in RESERVED_SHORT_FLAGS:
                 return candidate
         return None
     if strategy == "sequential":
         for ch in letters:
             for variant in (ch.lower(), ch.upper()):
                 candidate = f"-{variant}"
-                if candidate not in used:
+                if candidate not in used and candidate not in RESERVED_SHORT_FLAGS:
                     return candidate
         return None
     # Default: "first-letter"
@@ -141,12 +141,12 @@ def _pick_short_flag(long_flag: str, used: set[str], strategy: str = "first-lett
         first = letters[0]
         for variant in (first.lower(), first.upper()):
             candidate = f"-{variant}"
-            if candidate not in used:
+            if candidate not in used and candidate not in RESERVED_SHORT_FLAGS:
                 return candidate
     for ch in letters[1:]:
         for variant in (ch.lower(), ch.upper()):
             candidate = f"-{variant}"
-            if candidate not in used:
+            if candidate not in used and candidate not in RESERVED_SHORT_FLAGS:
                 return candidate
     return None
 
@@ -317,18 +317,24 @@ def _uses_supported_cli(source: str) -> bool:
         module = cst.parse_module(source)
     except cst.ParserSyntaxError:
         return False
-    for stmt in module.body:
-        if isinstance(stmt, cst.Import):
-            for alias in stmt.names:
-                if isinstance(alias, cst.ImportAlias):
-                    root = alias.name.value.split(".", 1)[0]
-                    if root in SUPPORTED_FRAMEWORKS:
-                        return True
-        elif isinstance(stmt, cst.ImportFrom) and stmt.module is not None:
-            root = stmt.module.value.split(".", 1)[0]
-            if root in SUPPORTED_FRAMEWORKS:
-                return True
-    return False
+
+    class FrameworkImportVisitor(cst.CSTVisitor):
+        found = False
+
+        def visit_Import(self, node: cst.Import) -> None:
+            if any(
+                module.code_for_node(alias.name).split(".", 1)[0] in SUPPORTED_FRAMEWORKS
+                for alias in node.names
+            ):
+                self.found = True
+
+        def visit_ImportFrom(self, node: cst.ImportFrom) -> None:
+            if node.module is not None and module.code_for_node(node.module).split(".", 1)[0] in SUPPORTED_FRAMEWORKS:
+                self.found = True
+
+    visitor = FrameworkImportVisitor()
+    module.visit(visitor)
+    return visitor.found
 
 
 def _is_short_flag(flag: str) -> bool:
@@ -805,5 +811,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    with contextlib.suppress(SystemExit):
-        raise SystemExit(main())
+    raise SystemExit(main())

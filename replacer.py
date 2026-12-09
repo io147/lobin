@@ -1183,8 +1183,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("search", nargs="?", default="", help="Text to search for")
     p.add_argument("replace", nargs="?", default="", help="Replacement text (defaults to empty)")
     p.add_argument("-r", "--remove", action="store_true", help="Remove the search text")
-    p.add_argument("--dry-run", action="store_true", help="Preview changes without applying")
-    p.add_argument("--apply", action="store_true", help="Invert --dry-run default")
+    p.add_argument("-d", "--dry-run", action="store_true", help="Preview changes without applying")
+    p.add_argument("-a", "--apply", action="store_true", help="Invert --dry-run default")
     p.add_argument(
         "-f",
         "--file",
@@ -1194,7 +1194,7 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="Process only these files (repeatable)",
     )
-    p.add_argument("--files-from", default=None, help="Read file list from a file or '-'")
+    p.add_argument("-I", "--files-from", default=None, help="Read file list from a file or '-'")
     p.add_argument(
         "-g",
         "--glob",
@@ -1205,6 +1205,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Include files matching glob (repeatable)",
     )
     p.add_argument(
+        "-e",
         "--exclude",
         dest="excludes",
         action="append",
@@ -1213,6 +1214,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Exclude files matching glob (repeatable)",
     )
     p.add_argument(
+        "-t",
         "--type",
         dest="types",
         action="append",
@@ -1221,6 +1223,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"Only process files of these types ({', '.join(sorted(TYPE_MAP))})",
     )
     p.add_argument(
+        "-n",
         "--include-hidden",
         dest="include_hidden",
         action=argparse.BooleanOptionalAction,
@@ -1228,24 +1231,27 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Include dotfiles (--no-include-hidden to skip them)",
     )
     p.add_argument(
+        "-o",
         "--follow-symlinks",
         dest="follow_symlinks",
         action=argparse.BooleanOptionalAction,
         default=None,
         help="Follow symlinks (--no-follow-symlinks to skip them)",
     )
-    p.add_argument("--symlink-policy", default=None, help="skip|follow|error")
-    p.add_argument("--max-depth", type=int, default=None, help="Maximum directory depth")
+    p.add_argument("-y", "--symlink-policy", default=None, help="skip|follow|error")
+    p.add_argument("-m", "--max-depth", type=int, default=None, help="Maximum directory depth")
     p.add_argument(
+        "-M",
         "--max-filesize",
         type=int,
         default=None,
         metavar="BYTES",
         help="Skip files larger than N bytes",
     )
-    p.add_argument("--ignore-file", default=None, help="Path to .ignore file")
-    p.add_argument("--no-ignore", action="store_true", help=f"Disable {DEFAULT_IGNORE_FILENAME}")
+    p.add_argument("-G", "--ignore-file", default=None, help="Path to .ignore file")
+    p.add_argument("-N", "--no-ignore", action="store_true", help=f"Disable {DEFAULT_IGNORE_FILENAME}")
     p.add_argument(
+        "-k",
         "--skip-dir",
         dest="skip_dirs",
         action="append",
@@ -1255,6 +1261,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "(repeatable; combines with the built-in set)",
     )
     p.add_argument(
+        "-O",
         "--no-default-skip-dirs",
         action="store_true",
         help=f"Do not skip the built-in directory set ({', '.join(sorted(_DEFAULT_SKIP_DIRS)[:6])}, ...)",
@@ -1276,19 +1283,20 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("-w", "--word", action="store_true", help="Word-boundary matching")
     p.add_argument("-U", "--multiline", action="store_true", help="Multiline mode")
-    p.add_argument("--preserve-case", action="store_true", help="Preserve matched text case")
-    p.add_argument("--upper", action="store_true", help="Uppercase replacement")
-    p.add_argument("--lower", action="store_true", help="Lowercase replacement")
-    p.add_argument("--capitalize", action="store_true", help="Capitalize replacement")
+    p.add_argument("-P", "--preserve-case", action="store_true", help="Preserve matched text case")
+    p.add_argument("-u", "--upper", action="store_true", help="Uppercase replacement")
+    p.add_argument("-W", "--lower", action="store_true", help="Lowercase replacement")
+    p.add_argument("-C", "--capitalize", action="store_true", help="Capitalize replacement")
     p.add_argument(
+        "-V",
         "--env",
         dest="env_expand",
         action="store_true",
         help="Expand $VAR in replacement",
     )
-    p.add_argument("--replace-from", default=None, help="Read replacement from file")
-    p.add_argument("--literal-replace", action="store_true", help="Don't expand backreferences")
-    p.add_argument("--max-count", type=int, default=None, help="Max replacements per file")
+    p.add_argument("-R", "--replace-from", default=None, help="Read replacement from file")
+    p.add_argument("-T", "--literal-replace", action="store_true", help="Don't expand backreferences")
+    p.add_argument("-A", "--max-count", type=int, default=None, help="Max replacements per file")
     p.add_argument(
         "--rules",
         dest="rules_file",
@@ -1297,26 +1305,27 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("-p", "--prompt", action="store_true", help="Interactive y/n/a/q per match")
     p.add_argument(
+        "-b",
         "--backup",
         default=None,
         metavar="SUFFIX",
         help="Create backup with given suffix (e.g. .bak)",
     )
-    p.add_argument("--backup-dir", default=None, help="Backup directory (implies --backup)")
-    p.add_argument("--undo-journal", default=None, help="Journal path for --undo")
+    p.add_argument("-B", "--backup-dir", default=None, help="Backup directory (implies --backup)")
+    p.add_argument("-D", "--undo-journal", default=None, help="Journal path for --undo")
     p.add_argument("--undo", action="store_true", help="Undo from journal")
-    p.add_argument("--require-clean-git", action="store_true", help="Refuse if git dirty")
+    p.add_argument("-Q", "--require-clean-git", action="store_true", help="Refuse if git dirty")
     p.add_argument("--confirm", action="store_true", help="Prompt before applying")
     p.add_argument("--diff", action="store_true", help="Show unified diff (implies --dry-run)")
     p.add_argument("--color", default=None, help="auto|always|never")
     p.add_argument("-q", "--quiet", action="store_true", help="Suppress non-error output")
     p.add_argument("-v", "--verbose", action="store_true", help="Verbose logging")
-    p.add_argument("--json", dest="json_out", action="store_true", help="JSON output")
+    p.add_argument("-J", "--json", dest="json_out", action="store_true", help="JSON output")
     p.add_argument("-c", "--count", action="store_true", help="Print match count per file")
     p.add_argument("--stats", action="store_true", help="Show statistics")
-    p.add_argument("--context", type=int, default=None, help="Context chars for previews")
-    p.add_argument("--exit-code", action="store_true", help="Exit 1 if no matches/changes")
-    p.add_argument("--check", action="store_true", help="Exit 0 if matches, 1 otherwise")
+    p.add_argument("-x", "--context", type=int, default=None, help="Context chars for previews")
+    p.add_argument("-X", "--exit-code", action="store_true", help="Exit 1 if no matches/changes")
+    p.add_argument("-H", "--check", action="store_true", help="Exit 0 if matches, 1 otherwise")
     p.add_argument(
         "-l",
         "--files-with-matches",
@@ -1333,6 +1342,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--config", default=None, help="Path to config file")
     p.add_argument("--encoding", default=None, help="Force file encoding")
     p.add_argument(
+        "-Y",
         "--no-py-check",
         action="store_true",
         help="Disable the .py syntax guard for .py/.pyi files",

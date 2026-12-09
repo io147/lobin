@@ -735,18 +735,20 @@ def run(jobs: list, workers: int, reporter: Reporter) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Move lazy stdlib imports back to top level.")
     ap.add_argument("paths", nargs="*", type=Path, default=[Path(".")])
-    ap.add_argument("--check", action="store_true", help="exit 1 if any file would change")
-    ap.add_argument("--diff", action="store_true", help="show colored diff")
-    ap.add_argument("--apply", action="store_true", help="write verified changes")
-    ap.add_argument("--backup", action="store_true", help="keep .bak copies (with --apply)")
+    ap.add_argument("-c", "--check", action="store_true", help="exit 1 if any file would change")
+    ap.add_argument("-d", "--diff", action="store_true", help="show colored diff")
+    ap.add_argument("-a", "--apply", action="store_true", help="write verified changes")
+    ap.add_argument("-b", "--backup", action="store_true", help="keep .bak copies (with --apply)")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1, help="worker processes (default: cpus)")
-    ap.add_argument("--log", type=Path, default=Path("restore_imports.log"), help="error log file")
+    ap.add_argument("-l", "--log", type=Path, default=Path("restore_imports.log"), help="error log file")
     ap.add_argument(
+        "-p",
         "--progress",
         action="store_true",
         help="live rich progress bar (needs rich; off when stderr is not a terminal)",
     )
     ap.add_argument(
+        "-o",
         "--ordered",
         action="store_true",
         help="report results in path order instead of completion order (still live)",
@@ -755,16 +757,17 @@ def main() -> int:
     group.add_argument("-v", "--verbose", action="store_true", help="also report unchanged files")
     group.add_argument("-q", "--quiet", action="store_true", help="only warnings, errors and the final summary")
     ap.add_argument(
-        "--color", choices=("auto", "always", "never"), default="auto", help="diff coloring (default: auto)"
+        "-C", "--color", choices=("auto", "always", "never"), default="auto", help="diff coloring (default: auto)"
     )
     ap.add_argument(
+        "-e",
         "--exclude",
         action="append",
         default=[],
         metavar="GLOB",
         help="skip files matching a glob (repeatable; matched against the full path and the path relative to any root)",
     )
-    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    ap.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     args = ap.parse_args()
     if args.check and args.apply:
         ap.error("--check and --apply are mutually exclusive")

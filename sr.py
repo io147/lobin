@@ -540,6 +540,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=r"Match whole words only (wraps pattern in \b)",
     )
     parser.add_argument(
+        "-I",
         "--invert-match",
         dest="invert",
         action="store_true",
@@ -609,6 +610,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Skip files/dirs matching this regex (repeatable)",
     )
     parser.add_argument(
+        "-X",
         "--exclude-dir",
         action="append",
         default=[],
@@ -643,43 +645,50 @@ def build_parser() -> argparse.ArgumentParser:
         help="Save .NNN~ backup before replacing",
     )
     parser.add_argument(
+        "-d",
         "--dry-run",
+        "-p",
         "--explain",
         dest="dry_run",
         action="store_true",
         help="Show what would change, don't modify files",
     )
     parser.add_argument(
+        "-N",
         "--interactive",
         action="store_true",
         help="Prompt before modifying each file",
     )
     parser.add_argument(
+        "-g",
         "--ignore-file",
         type=Path,
         default=None,
         help="Load glob patterns from this file",
     )
     parser.add_argument(
+        "-O",
         "--no-ignore",
         action="store_true",
         help="Don't use built-in ignore lists",
     )
     parser.add_argument(
+        "-H",
         "--hidden",
         action="store_true",
         help="Include hidden files and directories",
     )
-    parser.add_argument("--follow", action="store_true", help="Follow symbolic links")
-    parser.add_argument("--max-depth", type=int, default=None, help="Maximum recursion depth")
+    parser.add_argument("-F", "--follow", action="store_true", help="Follow symbolic links")
+    parser.add_argument("-M", "--max-depth", type=int, default=None, help="Maximum recursion depth")
     parser.add_argument(
+        "-j",
         "--json",
         dest="json_output",
         action="store_true",
         help="Emit results as JSON Lines",
     )
-    parser.add_argument("--stats", action="store_true", help="Print summary table at end")
-    parser.add_argument("--color", default="auto", help="Color mode: auto|always|never")
+    parser.add_argument("-S", "--stats", action="store_true", help="Print summary table at end")
+    parser.add_argument("-L", "--color", default="auto", help="Color mode: auto|always|never")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose diagnostics")
     parser.add_argument(
         "-V",
@@ -689,7 +698,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Show version and exit",
     )
     parser.add_argument(
+        "-P",
         "--help-types",
+        "-y",
         "--list-types",
         dest="help_types",
         action="store_true",

@@ -1096,7 +1096,9 @@ RepoOption = Annotated[
 MainOption = Annotated[
     str | None,
     typer.Option(
+        "-m",
         "--main",
+        "-b",
         "--base",
         help="Mainline branch or ref to compare against.",
         show_default="origin/HEAD's branch, else main, else master",
@@ -1105,6 +1107,7 @@ MainOption = Annotated[
 StaleOption = Annotated[
     int,
     typer.Option(
+        "-s",
         "--stale",
         min=0,
         help="Unmerged branches with a commit in the last N days are never deleted.",
@@ -1113,15 +1116,16 @@ StaleOption = Annotated[
 KeepOption = Annotated[
     str,
     typer.Option(
+        "-k",
         "--keep",
         help="Comma-separated branch names or globs that are never deleted (case-insensitive).",
     ),
 ]
 PatternOption = Annotated[
     str | None,
-    typer.Option("--pattern", help="Only consider branches matching this glob, e.g. 'feat/*'."),
+    typer.Option("-p", "--pattern", help="Only consider branches matching this glob, e.g. 'feat/*'."),
 ]
-JsonOption = Annotated[bool, typer.Option("--json", help="Print machine-readable JSON instead of text.")]
+JsonOption = Annotated[bool, typer.Option("-j", "--json", help="Print machine-readable JSON instead of text.")]
 YesOption = Annotated[bool, typer.Option("--yes", "-y", help="Really do it. Without this flag nothing is changed.")]
 DryRunOption = Annotated[
     bool,
@@ -1169,6 +1173,7 @@ def _root(
     version: Annotated[
         bool,
         typer.Option(
+            "-V",
             "--version",
             callback=_version_callback,
             is_eager=True,
@@ -1251,7 +1256,7 @@ def cmd_delete(
 def cmd_undo(
     repo: RepoOption = Path(),
     all_runs: Annotated[
-        bool, typer.Option("--all", help="Restore every logged branch, not just the last delete.")
+        bool, typer.Option("-a", "--all", help="Restore every logged branch, not just the last delete.")
     ] = False,
 ) -> None:
     console = Console()
@@ -1272,7 +1277,7 @@ def cmd_undo(
 @app.command("prune-remote")
 def cmd_prune_remote(
     repo: RepoOption = Path(),
-    remote: Annotated[str, typer.Option("--remote", help="Remote to refresh.")] = "origin",
+    remote: Annotated[str, typer.Option("-r", "--remote", help="Remote to refresh.")] = "origin",
     yes: YesOption = False,
     dry_run: DryRunOption = False,
 ) -> None:

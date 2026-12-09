@@ -1375,11 +1375,11 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="Output filename (default: overwrite each input; '-' for stdout)",
     )
-    parser.add_argument("--output-dir", default=None, metavar="DIR", help="Write one output file per input inside DIR")
+    parser.add_argument("-O", "--output-dir", default=None, metavar="DIR", help="Write one output file per input inside DIR")
     parser.add_argument("--encoding", "-e", default="utf-8", help="File encoding (default: utf-8)")
-    parser.add_argument("--from-line", type=int, default=None, metavar="X", help="Start processing at line X (1-based)")
+    parser.add_argument("-F", "--from-line", type=int, default=None, metavar="X", help="Start processing at line X (1-based)")
     parser.add_argument(
-        "--to-line", type=int, default=None, metavar="Y", help="Stop processing at line Y (1-based, inclusive)"
+        "-T", "--to-line", type=int, default=None, metavar="Y", help="Stop processing at line Y (1-based, inclusive)"
     )
     parser.add_argument(
         "-s", "--sort", action=argparse.BooleanOptionalAction, default=True, help="Sort lines (default: enabled)"
@@ -1421,7 +1421,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-d", "--dictionary-order", action="store_true", default=False, help="Compare only [A-Za-z0-9 ]"
     )
-    parser.add_argument("--human-numeric", action="store_true", default=False, help="Sort 1K < 2M < 1G < 2.5G etc.")
+    parser.add_argument("-H", "--human-numeric", action="store_true", default=False, help="Sort 1K < 2M < 1G < 2.5G etc.")
     parser.add_argument(
         "-M", "--month-sort", action="store_true", default=False, help="Sort by month abbreviation Jan..Dec"
     )
@@ -1429,9 +1429,9 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-t", "--field-separator", default=None, metavar="SEP", help="Field separator for -K (default: whitespace)"
     )
-    parser.add_argument("--locale", default=None, metavar="NAME", help="Locale-aware collation (locale.strxfrm)")
+    parser.add_argument("-l", "--locale", default=None, metavar="NAME", help="Locale-aware collation (locale.strxfrm)")
     parser.add_argument(
-        "--sort-by-length", action="store_true", default=False, help="Sort by line length (shortest first)"
+        "-S", "--sort-by-length", action="store_true", default=False, help="Sort by line length (shortest first)"
     )
     parser.add_argument(
         "-c", "--count", action="store_true", default=False, help="Prefix each line with its occurrence count"
@@ -1440,39 +1440,39 @@ def _build_parser() -> argparse.ArgumentParser:
         "-D", "--repeated", action="store_true", default=False, help="Show only duplicated lines (all copies)"
     )
     parser.add_argument(
-        "--repeated-once", action="store_true", default=False, help="Show only duplicated lines (one copy each)"
+        "-E", "--repeated-once", action="store_true", default=False, help="Show only duplicated lines (one copy each)"
     )
     parser.add_argument(
         "-U", "--unique-only", action="store_true", default=False, help="Show only lines that appear exactly once"
     )
     parser.add_argument(
-        "--dedupe-ignore-case", action="store_true", default=False, help="Case-insensitive dedupe (ABC == abc)"
+        "-p", "--dedupe-ignore-case", action="store_true", default=False, help="Case-insensitive dedupe (ABC == abc)"
     )
     parser.add_argument(
-        "--keep", choices=["first", "last"], default="first", help="Keep first or last occurrence of each line"
+        "-k", "--keep", choices=["first", "last"], default="first", help="Keep first or last occurrence of each line"
     )
     parser.add_argument(
-        "--dedupe-by-key", type=int, default=None, metavar="N", help="Dedupe by the Nth field (needs -t)"
+        "-P", "--dedupe-by-key", type=int, default=None, metavar="N", help="Dedupe by the Nth field (needs -t)"
     )
     parser.add_argument("-m", "--match", default=None, metavar="REGEX", help="Keep only lines matching REGEX")
     parser.add_argument(
         "-v", "--invert-match", action="store_true", default=False, help="Invert --match (drop matching lines)"
     )
-    parser.add_argument("--min-length", type=int, default=None, metavar="N", help="Discard lines shorter than N")
-    parser.add_argument("--max-length", type=int, default=None, metavar="N", help="Discard lines longer than N")
+    parser.add_argument("-I", "--min-length", type=int, default=None, metavar="N", help="Discard lines shorter than N")
+    parser.add_argument("-a", "--max-length", type=int, default=None, metavar="N", help="Discard lines longer than N")
     parser.add_argument("--strip", action="store_true", default=False, help="str.strip() each line")
-    parser.add_argument("--ignore-comments", action="store_true", default=False, help="Drop comment lines")
+    parser.add_argument("-g", "--ignore-comments", action="store_true", default=False, help="Drop comment lines")
     parser.add_argument(
-        "--comment-prefix", default="#", metavar="S", help="Comment prefix used by --ignore-comments (default '#')"
+        "-C", "--comment-prefix", default="#", metavar="S", help="Comment prefix used by --ignore-comments (default '#')"
     )
     parser.add_argument(
-        "--normalize-whitespace", action="store_true", default=False, help="Collapse runs of whitespace to one space"
+        "-A", "--normalize-whitespace", action="store_true", default=False, help="Collapse runs of whitespace to one space"
     )
-    parser.add_argument("--skip-empty", action="store_true", default=False, help="Skip blank lines")
-    parser.add_argument("--lower", action="store_true", default=False, help="Lowercase output")
+    parser.add_argument("-y", "--skip-empty", action="store_true", default=False, help="Skip blank lines")
+    parser.add_argument("-L", "--lower", action="store_true", default=False, help="Lowercase output")
     parser.add_argument("--upper", action="store_true", default=False, help="Uppercase output")
-    parser.add_argument("--prefix", default="", metavar="S", help="Prepend S to every output line")
-    parser.add_argument("--suffix", default="", metavar="S", help="Append S to every output line")
+    parser.add_argument("-x", "--prefix", default="", metavar="S", help="Prepend S to every output line")
+    parser.add_argument("-X", "--suffix", default="", metavar="S", help="Append S to every output line")
     parser.add_argument(
         "--reverse-lines", action="store_true", default=False, help="Reverse line order without sorting"
     )
@@ -1488,7 +1488,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-z", "--null-terminated", action="store_true", default=False, help="Separate lines with NUL instead of newline"
     )
-    parser.add_argument("--no-trailing-newline", action="store_true", default=False, help="Omit the final newline")
+    parser.add_argument("-G", "--no-trailing-newline", action="store_true", default=False, help="Omit the final newline")
     parser.add_argument("--crlf", action="store_true", default=False, help="Emit CRLF line endings")
     parser.add_argument(
         "--output-format",
@@ -1503,10 +1503,10 @@ def _build_parser() -> argparse.ArgumentParser:
         "--check", action="store_true", default=False, help="Exit non-zero if input is not sorted/unique"
     )
     parser.add_argument(
-        "--check-only-duplicates", action="store_true", default=False, help="Report duplicates without writing output"
+        "-Y", "--check-only-duplicates", action="store_true", default=False, help="Report duplicates without writing output"
     )
     parser.add_argument(
-        "--backup", action="store_true", default=False, help="Write a backup copy before modifying a file in place"
+        "-B", "--backup", action="store_true", default=False, help="Write a backup copy before modifying a file in place"
     )
     parser.add_argument(
         "--backup-suffix", default=".bak", metavar="SUFFIX", help="Suffix used for backup files (default: .bak)"
@@ -1524,7 +1524,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--preserve-mtime", action="store_true", default=False, help="Copy the input file mtime onto the output"
     )
     parser.add_argument(
-        "--analyze", action="store_true", default=False, help="Print a per-file analysis report and exit"
+        "-Z", "--analyze", action="store_true", default=False, help="Print a per-file analysis report and exit"
     )
     parser.add_argument("--report-file", default=None, metavar="FILE", help="Write a JSON summary report to FILE")
     parser.add_argument("--no-mmap", action="store_true", default=False, help="Disable mmap; always use buffered reads")

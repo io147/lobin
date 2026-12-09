@@ -618,13 +618,13 @@ def _sql_value(value: Any) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("schema", nargs="?", type=Path, help="JSON Schema or OpenAPI YAML/JSON")
-    parser.add_argument("--pydantic", help="Import model as module:ClassName")
-    parser.add_argument("--out", type=Path, default=Path("fixtures"))
-    parser.add_argument("--entities", type=int, default=10, help="Rows per named schema")
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--format", choices=("json", "jsonl", "csv", "sql"), default="json")
-    parser.add_argument("--attempts", type=int, default=20, help="Bounded generation attempts")
-    parser.add_argument("--use-examples", action="store_true", help="Prefer schema examples")
+    parser.add_argument("-p", "--pydantic", help="Import model as module:ClassName")
+    parser.add_argument("-o", "--out", type=Path, default=Path("fixtures"))
+    parser.add_argument("-e", "--entities", type=int, default=10, help="Rows per named schema")
+    parser.add_argument("-s", "--seed", type=int, default=42)
+    parser.add_argument("-f", "--format", choices=("json", "jsonl", "csv", "sql"), default="json")
+    parser.add_argument("-a", "--attempts", type=int, default=20, help="Bounded generation attempts")
+    parser.add_argument("-u", "--use-examples", action="store_true", help="Prefer schema examples")
     args = parser.parse_args(argv)
 
     if bool(args.schema) == bool(args.pydantic):

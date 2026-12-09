@@ -3174,10 +3174,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Read URLs from a file ('-' for stdin).",
     )
     parser.add_argument(
-        "--input-format", dest="input_format", default=_d("input_format", "auto"), help="plain|json|csv|auto"
+        "-i", "--input-format", dest="input_format", default=_d("input_format", "auto"), help="plain|json|csv|auto"
     )
     parser.add_argument(
-        "--base-url", dest="base_url", default=_d("base_url", None), help="Resolve relative URLs against this base."
+        "-b", "--base-url", dest="base_url", default=_d("base_url", None), help="Resolve relative URLs against this base."
     )
     parser.add_argument(
         "-c",
@@ -3189,6 +3189,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-j", "--jobs", dest="jobs", default=_d("jobs", 1), type=_min_int(1), help="Files in parallel.")
     parser.add_argument(
+        "-M",
         "--max-active",
         dest="max_active",
         default=_d("max_active", 1),
@@ -3196,14 +3197,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Hard cap on concurrent files.",
     )
     parser.add_argument(
+        "-a",
         "--max-per-host",
         dest="max_per_host",
         default=_d("max_per_host", 6),
         type=_min_int(1),
         help="Connections per host.",
     )
-    parser.add_argument("--retry", dest="retry", default=_d("retry", 5), type=_min_int(0), help="Retries per request.")
+    parser.add_argument("-e", "--retry", dest="retry", default=_d("retry", 5), type=_min_int(0), help="Retries per request.")
     parser.add_argument(
+        "-E",
         "--retry-delay",
         dest="retry_delay",
         default=_d("retry_delay", 1.0),
@@ -3211,6 +3214,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Base retry delay in seconds.",
     )
     parser.add_argument(
+        "-t",
         "--retry-backoff",
         dest="retry_backoff",
         default=_d("retry_backoff", 2.0),
@@ -3218,6 +3222,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Exponential backoff factor.",
     )
     parser.add_argument(
+        "-T",
         "--retry-max-delay",
         dest="retry_max_delay",
         default=_d("retry_max_delay", 60.0),
@@ -3225,6 +3230,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Delay ceiling.",
     )
     parser.add_argument(
+        "-y",
         "--retry-jitter",
         dest="retry_jitter",
         default=_d("retry_jitter", 0.25),
@@ -3232,12 +3238,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Random jitter fraction.",
     )
     parser.add_argument(
-        "--retry-http", dest="retry_http", default=_d("retry_http", None), help="HTTP statuses to retry (comma list)."
+        "-Y", "--retry-http", dest="retry_http", default=_d("retry_http", None), help="HTTP statuses to retry (comma list)."
     )
     parser.add_argument(
-        "--timeout", dest="timeout", default=_d("timeout", 30.0), type=_min_float(0.0), help="Stall timeout in seconds."
+        "-o", "--timeout", dest="timeout", default=_d("timeout", 30.0), type=_min_float(0.0), help="Stall timeout in seconds."
     )
     parser.add_argument(
+        "-n",
         "--connect-timeout",
         dest="connect_timeout",
         default=_d("connect_timeout", 10.0),
@@ -3245,6 +3252,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Connect timeout.",
     )
     parser.add_argument(
+        "-x",
         "--max-redirects",
         dest="max_redirects",
         default=_d("max_redirects", 10),
@@ -3260,6 +3268,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Resume from an existing .part file.",
     )
     parser.add_argument(
+        "-L",
         "--allow-unvalidated-resume",
         dest="allow_unvalidated_resume",
         action="store_true",
@@ -3267,6 +3276,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Resume even without ETag/Last-Modified.",
     )
     parser.add_argument(
+        "-K",
         "--keep-partial",
         dest="keep_partial",
         action=argparse.BooleanOptionalAction,
@@ -3274,6 +3284,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Keep .part on error.",
     )
     parser.add_argument(
+        "-V",
         "--remove-on-error",
         dest="remove_on_error",
         action="store_true",
@@ -3281,6 +3292,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Delete partial data on error.",
     )
     parser.add_argument(
+        "-d",
         "--check-disk",
         dest="check_disk",
         action=argparse.BooleanOptionalAction,
@@ -3288,6 +3300,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Verify free space first.",
     )
     parser.add_argument(
+        "-s",
         "--checksum",
         dest="checksum",
         action="append",
@@ -3295,6 +3308,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Expected digest (sha256:hex or hex).",
     )
     parser.add_argument(
+        "-S",
         "--checksum-file",
         dest="checksum_file",
         default=_d("checksum_file", None),
@@ -3315,10 +3329,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--client-key", dest="client_key", default=_d("client_key", None), help="Client private key (PEM)."
     )
-    parser.add_argument("--user", dest="user", default=_d("user", None), help="HTTP basic user.")
-    parser.add_argument("--password", dest="password", default=_d("password", None), help="HTTP basic password.")
+    parser.add_argument("-u", "--user", dest="user", default=_d("user", None), help="HTTP basic user.")
+    parser.add_argument("-p", "--password", dest="password", default=_d("password", None), help="HTTP basic password.")
     parser.add_argument(
-        "--bearer-token", dest="bearer_token", default=_d("bearer_token", None), help="Authorization: Bearer token."
+        "-B", "--bearer-token", dest="bearer_token", default=_d("bearer_token", None), help="Authorization: Bearer token."
     )
     parser.add_argument("--netrc", dest="netrc", default=_d("netrc", None), help="Read credentials from a netrc file.")
     parser.add_argument(
@@ -3329,15 +3343,15 @@ def build_parser() -> argparse.ArgumentParser:
         default=_d("header", None),
         help="Extra request header (repeatable).",
     )
-    parser.add_argument("--user-agent", dest="user_agent", default=_d("user_agent", None), help="UA.")
-    parser.add_argument("--referer", dest="referer", default=_d("referer", None), help="Referer.")
+    parser.add_argument("-U", "--user-agent", dest="user_agent", default=_d("user_agent", None), help="UA.")
+    parser.add_argument("-F", "--referer", dest="referer", default=_d("referer", None), help="Referer.")
     parser.add_argument(
         "--cookie", dest="cookie", action="append", default=_d("cookie", None), help="Cookie 'name=value' (repeatable)."
     )
     parser.add_argument(
-        "--cookie-jar", dest="cookie_jar", default=_d("cookie_jar", None), help="Load/save cookies from this file."
+        "-J", "--cookie-jar", dest="cookie_jar", default=_d("cookie_jar", None), help="Load/save cookies from this file."
     )
-    parser.add_argument("--method", dest="method", default=_d("method", None), help="HTTP method.")
+    parser.add_argument("-D", "--method", dest="method", default=_d("method", None), help="HTTP method.")
     parser.add_argument(
         "--data", "--data-binary", dest="data", default=_d("data", None), help="Request body ('@file' allowed)."
     )
@@ -3369,6 +3383,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Skip existing files.",
     )
     parser.add_argument(
+        "-w",
         "--overwrite",
         dest="overwrite",
         action=argparse.BooleanOptionalAction,
@@ -3384,6 +3399,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Skip up-to-date files.",
     )
     parser.add_argument(
+        "-Q",
         "--unique",
         dest="unique",
         action="store_true",
@@ -3405,6 +3421,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write a .wget2.json sidecar per file.",
     )
     parser.add_argument(
+        "-z",
         "--max-filesize",
         dest="max_filesize",
         default=_d("max_filesize", None),
@@ -3488,8 +3505,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "-v", "--verbose", dest="verbose", action="store_true", default=_d("verbose", False), help="Debug logging."
     )
-    parser.add_argument("--progress", dest="progress", default=_d("progress", "rich"), help="rich|plain|none")
+    parser.add_argument("-g", "--progress", dest="progress", default=_d("progress", "rich"), help="rich|plain|none")
     parser.add_argument(
+        "-G",
         "--no-progress",
         dest="no_progress",
         action="store_true",
@@ -3508,6 +3526,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Emit log lines as JSON.",
     )
     parser.add_argument(
+        "-W",
         "--allow-unsafe-schemes",
         dest="allow_unsafe_schemes",
         action="store_true",

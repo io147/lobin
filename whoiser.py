@@ -995,73 +995,80 @@ def build_parser() -> argparse.ArgumentParser:
         help="The domain to be queried (or @FILE, or - for stdin). Unicode/IDN accepted.",
     )
     parser.add_argument(
+        "-V",
         "--version",
         action="version",
         version=f"{MYNAME} ver. {VERSION}\n    (c) WhoisXML API Inc.",
         help="show program's version number and exit",
     )
     parser.add_argument(
+        "-e",
         "--version-full",
         action="store_true",
         default=False,
         help="Print version, Python version, and platform, then exit.",
     )
-    parser.add_argument("--changelog", action="store_true", default=False, help="Print changelog and exit.")
+    parser.add_argument("-c", "--changelog", action="store_true", default=False, help="Print changelog and exit.")
     parser.add_argument(
+        "-r",
         "--rcfile",
         type=Path,
         default=None,
         help="Use this rc file (plain text API key). Overrides default rc locations.",
     )
-    parser.add_argument("--config", type=Path, default=None, help="Use this TOML config file.")
-    parser.add_argument("--profile", default=None, help="Named section in the TOML config to use.")
-    parser.add_argument("--dotenv", type=Path, default=None, help="Load environment from this .env file.")
-    parser.add_argument("--apikey", default=None, help="Directly specify the API key. Overrides any other source.")
+    parser.add_argument("-C", "--config", type=Path, default=None, help="Use this TOML config file.")
+    parser.add_argument("-p", "--profile", default=None, help="Named section in the TOML config to use.")
+    parser.add_argument("-d", "--dotenv", type=Path, default=None, help="Load environment from this .env file.")
+    parser.add_argument("-a", "--apikey", default=None, help="Directly specify the API key. Overrides any other source.")
     parser.add_argument(
-        "--print-key-source", action="store_true", default=False, help="Print which source the API key came from."
+        "-R", "--print-key-source", action="store_true", default=False, help="Print which source the API key came from."
     )
     parser.add_argument(
-        "--print-config", action="store_true", default=False, help="Print resolved configuration and exit."
+        "-i", "--print-config", action="store_true", default=False, help="Print resolved configuration and exit."
     )
     parser.add_argument(
-        "--check-key", action="store_true", default=False, help="Check API key and print account balance, then exit."
+        "-H", "--check-key", action="store_true", default=False, help="Check API key and print account balance, then exit."
     )
-    parser.add_argument("--balance", action="store_true", default=False, help="Alias for --check-key.")
+    parser.add_argument("-b", "--balance", action="store_true", default=False, help="Alias for --check-key.")
     parser.add_argument(
-        "--file", type=Path, default=None, help="Read domains from file (one per line, '#' comments allowed)."
+        "-f", "--file", type=Path, default=None, help="Read domains from file (one per line, '#' comments allowed)."
     )
-    parser.add_argument("--stdin", action="store_true", default=False, help="Read domains from standard input.")
+    parser.add_argument("-s", "--stdin", action="store_true", default=False, help="Read domains from standard input.")
     parser.add_argument(
+        "-B",
         "--batch",
         action="store_true",
         default=False,
         help="Emit one NDJSON object per domain (default for multi-domain inputs).",
     )
     parser.add_argument(
-        "--parallel", type=int, default=None, metavar="N", help="Process N domains concurrently (default 1)."
+        "-A", "--parallel", type=int, default=None, metavar="N", help="Process N domains concurrently (default 1)."
     )
-    parser.add_argument("--rate-limit", type=float, default=None, metavar="N", help="Global requests-per-second limit.")
+    parser.add_argument("-t", "--rate-limit", type=float, default=None, metavar="N", help="Global requests-per-second limit.")
     parser.add_argument(
-        "--stop-on-error", action="store_true", default=False, help="Stop processing on the first error."
+        "-S", "--stop-on-error", action="store_true", default=False, help="Stop processing on the first error."
     )
     parser.add_argument(
-        "--skip-empty", action="store_true", default=False, help="Skip records that resolve to empty results."
+        "-k", "--skip-empty", action="store_true", default=False, help="Skip records that resolve to empty results."
     )
-    parser.add_argument("--ip", default=None, metavar="ADDRESS", help="Query an IP address instead of a domain.")
-    parser.add_argument("--dns", action="store_true", default=False, help="Query the DNS API instead of WHOIS.")
+    parser.add_argument("-I", "--ip", default=None, metavar="ADDRESS", help="Query an IP address instead of a domain.")
+    parser.add_argument("-D", "--dns", action="store_true", default=False, help="Query the DNS API instead of WHOIS.")
     parser.add_argument(
+        "-E",
         "--reverse",
         default=None,
         metavar="TYPE:VALUE",
         help='Reverse WHOIS lookup, e.g. email:user@example.com or org:"Example Inc".',
     )
     parser.add_argument(
+        "-T",
         "--history",
         action="store_true",
         default=False,
         help="Get historic records from the history API. Implied by date filters.",
     )
     parser.add_argument(
+        "-n",
         "--since-date",
         type=valid_date,
         default=None,
@@ -1069,6 +1076,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Search activities discovered since this date.",
     )
     parser.add_argument(
+        "-F",
         "--created-date-from",
         type=valid_date,
         default=None,
@@ -1076,6 +1084,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Domains created after this date.",
     )
     parser.add_argument(
+        "-O",
         "--created-date-to",
         type=valid_date,
         default=None,
@@ -1083,6 +1092,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Domains created before this date.",
     )
     parser.add_argument(
+        "-u",
         "--updated-date-from",
         type=valid_date,
         default=None,
@@ -1090,6 +1100,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Domains updated after this date.",
     )
     parser.add_argument(
+        "-U",
         "--updated-date-to",
         type=valid_date,
         default=None,
@@ -1097,6 +1108,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Domains updated before this date.",
     )
     parser.add_argument(
+        "-x",
         "--expired-date-from",
         type=valid_date,
         default=None,
@@ -1104,6 +1116,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Domains expired after this date.",
     )
     parser.add_argument(
+        "-X",
         "--expired-date-to",
         type=valid_date,
         default=None,
@@ -1111,30 +1124,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="(history) Domains expired before this date.",
     )
     parser.add_argument(
-        "--history-limit", type=int, default=None, metavar="N", help="(history) Maximum number of records to return."
+        "-y", "--history-limit", type=int, default=None, metavar="N", help="(history) Maximum number of records to return."
     )
-    parser.add_argument("--history-offset", type=int, default=None, metavar="N", help="(history) Pagination offset.")
+    parser.add_argument("-Y", "--history-offset", type=int, default=None, metavar="N", help="(history) Pagination offset.")
     parser.add_argument(
         "--history-sort", default=None, metavar="FIELD", help="(history) Sort field if supported by the API."
     )
     parser.add_argument(
+        "-w",
         "--rawtext",
         choices=["none", "stripped", "full"],
         default=None,
         help="Raw-text handling: none (default), stripped (first 64 chars), full.",
     )
-    parser.add_argument("--fullrawtext", action="store_true", default=False, help=argparse.SUPPRESS)
-    parser.add_argument("--strippedrawtext", action="store_true", default=False, help=argparse.SUPPRESS)
+    parser.add_argument("-l", "--fullrawtext", action="store_true", default=False, help=argparse.SUPPRESS)
+    parser.add_argument("-W", "--strippedrawtext", action="store_true", default=False, help=argparse.SUPPRESS)
     parser.add_argument(
-        "--keep-empty", action="store_true", default=False, help="Keep and display fields with empty and null values."
+        "-K", "--keep-empty", action="store_true", default=False, help="Keep and display fields with empty and null values."
     )
     parser.add_argument(
+        "-N",
         "--keep-null",
         action="store_true",
         default=False,
         help="Keep null fields while still removing empty strings/collections.",
     )
     parser.add_argument(
+        "-g",
         "--no-purge-nested",
         action="store_true",
         default=False,
@@ -1142,21 +1158,21 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--text", action="store_true", default=False, help="Print a textual output instead of JSON.")
     parser.add_argument(
-        "--json", action="store_true", default=False, help="Force machine-readable JSON (disables coloring)."
+        "-j", "--json", action="store_true", default=False, help="Force machine-readable JSON (disables coloring)."
     )
-    parser.add_argument("--yaml", action="store_true", default=False, help="Print YAML instead of JSON.")
+    parser.add_argument("-m", "--yaml", action="store_true", default=False, help="Print YAML instead of JSON.")
     parser.add_argument(
         "--csv", action="store_true", default=False, help="Print CSV (flattened records, one row each)."
     )
     parser.add_argument("--raw-whois", action="store_true", default=False, help="Print only the raw WHOIS text.")
     parser.add_argument(
-        "--jsonpath", default=None, metavar="EXPR", help="Select a subset of the record using a JSONPath expression."
+        "-J", "--jsonpath", default=None, metavar="EXPR", help="Select a subset of the record using a JSONPath expression."
     )
-    parser.add_argument("--fields", default=None, metavar="A,B.C,...", help="Only output the given dotted-path fields.")
+    parser.add_argument("-L", "--fields", default=None, metavar="A,B.C,...", help="Only output the given dotted-path fields.")
     parser.add_argument(
         "--exclude-fields", default=None, metavar="A,B.C,...", help="Drop the given dotted-path fields."
     )
-    parser.add_argument("--compact", action="store_true", default=False, help="Compact JSON output.")
+    parser.add_argument("-M", "--compact", action="store_true", default=False, help="Compact JSON output.")
     parser.add_argument("--indent", type=int, default=None, metavar="N", help="JSON indent (default 1).")
     parser.add_argument("--sort-keys", action="store_true", default=False, help="Sort JSON keys.")
     parser.add_argument("--theme", default=None, metavar="NAME", help="Pygments style name (e.g. monokai, dracula).")
@@ -1165,7 +1181,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-header", action="store_true", default=False, help="Suppress the historic-record header.")
     parser.add_argument("--quiet", "-q", action="store_true", default=False, help="Suppress informational output.")
     parser.add_argument("--verbose", "-v", action="store_true", default=False, help="Print verbose info to stderr.")
-    parser.add_argument("--debug", action="store_true", default=False, help="Print full tracebacks on error.")
+    parser.add_argument("-G", "--debug", action="store_true", default=False, help="Print full tracebacks on error.")
     parser.add_argument(
         "--trace", action="store_true", default=False, help="Print HTTP request/response details to stderr."
     )

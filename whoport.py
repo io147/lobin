@@ -530,12 +530,12 @@ def main() -> int:
         description="Show what owns a local port, and why.",
     )
     parser.add_argument("port", nargs="?", type=int, help="port number (1–65535)")
-    parser.add_argument("--all", action="store_true", help="show all listening/bound ports")
-    parser.add_argument("--json", action="store_true", help="emit stable JSON")
-    parser.add_argument("--kill", action="store_true", help="terminate the owning process group")
-    parser.add_argument("--yes", action="store_true", help="skip the --kill confirmation")
-    parser.add_argument("--timeout", type=float, default=5.0, help="seconds before SIGKILL (default: 5)")
-    parser.add_argument("--watch", action="store_true", help="refresh when the owning PID changes")
+    parser.add_argument("-a", "--all", action="store_true", help="show all listening/bound ports")
+    parser.add_argument("-j", "--json", action="store_true", help="emit stable JSON")
+    parser.add_argument("-k", "--kill", action="store_true", help="terminate the owning process group")
+    parser.add_argument("-y", "--yes", action="store_true", help="skip the --kill confirmation")
+    parser.add_argument("-t", "--timeout", type=float, default=5.0, help="seconds before SIGKILL (default: 5)")
+    parser.add_argument("-w", "--watch", action="store_true", help="refresh when the owning PID changes")
     args = parser.parse_args()
 
     if args.port is not None and not 1 <= args.port <= 65535:

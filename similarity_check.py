@@ -1937,18 +1937,18 @@ app = typer.Typer(
 
 @app.command()
 def main(
-    root: Annotated[Path, typer.Option("--root", help="root directory to walk recursively")] = ROOT,
-    out_dir: Annotated[Path, typer.Option("--out-dir")] = Path.cwd().resolve(),
+    root: Annotated[Path, typer.Option("-r", "--root", help="root directory to walk recursively")] = ROOT,
+    out_dir: Annotated[Path, typer.Option("-o", "--out-dir")] = Path.cwd().resolve(),
     threshold: Annotated[
         float,
-        typer.Option("--threshold", help="minimum score for two files to share a group"),
+        typer.Option("-t", "--threshold", help="minimum score for two files to share a group"),
     ] = 0.25,
     workers: Annotated[
         int,
         typer.Option("--workers", "-j", help="number of worker processes (default: cpu count)"),
     ] = 0,
-    no_svg: Annotated[bool, typer.Option("--no-svg")] = False,
-    no_md: Annotated[bool, typer.Option("--no-md")] = True,
+    no_svg: Annotated[bool, typer.Option("-n", "--no-svg")] = False,
+    no_md: Annotated[bool, typer.Option("-N", "--no-md")] = True,
 ) -> None:
     """Run the command-line interface."""
     args = SimpleNamespace(
