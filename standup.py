@@ -462,19 +462,19 @@ def main() -> int:
         description="Summarize your recent work across local Git repositories.",
     )
     parser.add_argument(
-        "--root", type=Path, default=Path.cwd(), help="Directory to search (default: current directory)."
+        "-r", "--root", type=Path, default=Path.cwd(), help="Directory to search (default: current directory)."
     )
-    parser.add_argument("--since", help="Start time, e.g. 'yesterday', 'yesterday 18:00', or '9am'.")
-    parser.add_argument("--window", help="Time window, e.g. 24h or 90m. Mutually exclusive with --since.")
-    parser.add_argument("--author", help="Author email to match (defaults to git user.email).")
-    parser.add_argument("--max-depth", type=int, default=5, help="Maximum directory depth below root (default: 5).")
-    parser.add_argument("--format", choices=("markdown", "text", "json"), default="markdown")
+    parser.add_argument("-s", "--since", help="Start time, e.g. 'yesterday', 'yesterday 18:00', or '9am'.")
+    parser.add_argument("-w", "--window", help="Time window, e.g. 24h or 90m. Mutually exclusive with --since.")
+    parser.add_argument("-a", "--author", help="Author email to match (defaults to git user.email).")
+    parser.add_argument("-m", "--max-depth", type=int, default=5, help="Maximum directory depth below root (default: 5).")
+    parser.add_argument("-f", "--format", choices=("markdown", "text", "json"), default="markdown")
     parser.add_argument(
-        "--redact-paths", action="store_true", help="Use generic repo labels instead of repository directory names."
+        "-R", "--redact-paths", action="store_true", help="Use generic repo labels instead of repository directory names."
     )
-    parser.add_argument("--no-gh", action="store_true", help="Do not query gh for open pull requests.")
+    parser.add_argument("-n", "--no-gh", action="store_true", help="Do not query gh for open pull requests.")
     parser.add_argument(
-        "--no-state", action="store_true", help="Do not suppress commits reported by earlier runs or update state."
+        "-N", "--no-state", action="store_true", help="Do not suppress commits reported by earlier runs or update state."
     )
     args = parser.parse_args()
 

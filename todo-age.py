@@ -696,31 +696,31 @@ def make_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     def common(command: argparse.ArgumentParser) -> None:
-        command.add_argument("--tags", help="Comma-separated tag override (for example TODO,FIXME).")
-        command.add_argument("--ignore-revs-file", help="Pass this file to git blame's ignore-revs option.")
+        command.add_argument("-t", "--tags", help="Comma-separated tag override (for example TODO,FIXME).")
+        command.add_argument("-i", "--ignore-revs-file", help="Pass this file to git blame's ignore-revs option.")
 
     scan = subparsers.add_parser("scan", help="Scan the repository and summarize its debt.")
     common(scan)
-    scan.add_argument("--pr", action="store_true", help="Report changes against a base branch.")
-    scan.add_argument("--base", default="origin/main", help="PR diff base (default: origin/main).")
-    scan.add_argument("--config", help="TOML config path (default: .todo-age.toml).")
+    scan.add_argument("-p", "--pr", action="store_true", help="Report changes against a base branch.")
+    scan.add_argument("-b", "--base", default="origin/main", help="PR diff base (default: origin/main).")
+    scan.add_argument("-c", "--config", help="TOML config path (default: .todo-age.toml).")
     scan.set_defaults(func=command_scan)
 
     budget = subparsers.add_parser("budget", help="Check configured path budgets.")
     common(budget)
-    budget.add_argument("--config", help="TOML config path (default: .todo-age.toml).")
+    budget.add_argument("-C", "--config", help="TOML config path (default: .todo-age.toml).")
     budget.set_defaults(func=command_budget)
 
     owners = subparsers.add_parser("owners", help="Show debt by blame author.")
     common(owners)
-    owners.add_argument("--top", type=int, default=10, help="Number of authors to show.")
+    owners.add_argument("-T", "--top", type=int, default=10, help="Number of authors to show.")
     owners.set_defaults(func=command_owners)
 
     listing = subparsers.add_parser("list", help="List individual debt items.")
     common(listing)
-    listing.add_argument("--older-than", help="Minimum age, such as 2y or 18mo.")
-    listing.add_argument("--tag", help="Show only this tag.")
-    listing.add_argument("--format", choices=("text", "json"), default="text")
+    listing.add_argument("-o", "--older-than", help="Minimum age, such as 2y or 18mo.")
+    listing.add_argument("-a", "--tag", help="Show only this tag.")
+    listing.add_argument("-f", "--format", choices=("text", "json"), default="text")
     listing.set_defaults(func=command_list)
     return parser
 

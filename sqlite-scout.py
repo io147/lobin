@@ -580,15 +580,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("path", nargs="?", default=".", help="directory to scan (default: .)")
     parser.add_argument(
+        "-s",
         "--since",
         type=duration_seconds,
         metavar="DURATION",
         help="only include files modified within a duration, e.g. 30d",
     )
-    parser.add_argument("--json", action="store_true", help="print JSON")
-    parser.add_argument("--csv", metavar="FILE", help="write CSV to FILE, or - for stdout")
-    parser.add_argument("--dupes-only", action="store_true", help="show only duplicate groups")
+    parser.add_argument("-j", "--json", action="store_true", help="print JSON")
+    parser.add_argument("-c", "--csv", metavar="FILE", help="write CSV to FILE, or - for stdout")
+    parser.add_argument("-d", "--dupes-only", action="store_true", help="show only duplicate groups")
     parser.add_argument(
+        "-e",
         "--explain",
         nargs="?",
         const="",
@@ -596,13 +598,14 @@ def main(argv: list[str] | None = None) -> int:
         help="show full database details as JSON; optionally provide a database path",
     )
     parser.add_argument(
+        "-f",
         "--find-tables",
         metavar="NAMES",
         help="only show databases containing any comma-separated table names",
     )
-    parser.add_argument("--copy-wal", action="store_true", help="inspect a temporary copy when a WAL exists")
-    parser.add_argument("--fast", action="store_true", help="use dbstat estimates instead of full row counts")
-    parser.add_argument("--integrity-check", action="store_true", help="run PRAGMA integrity_check(1)")
+    parser.add_argument("-C", "--copy-wal", action="store_true", help="inspect a temporary copy when a WAL exists")
+    parser.add_argument("-F", "--fast", action="store_true", help="use dbstat estimates instead of full row counts")
+    parser.add_argument("-i", "--integrity-check", action="store_true", help="run PRAGMA integrity_check(1)")
     args = parser.parse_args(argv)
 
     if args.explain is not None:

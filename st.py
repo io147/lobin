@@ -953,19 +953,22 @@ def _build_parser() -> argparse.ArgumentParser:
         "-o", "--output", metavar="FILE", help="output file (default: <name>_bundle.py; '-' for stdout)"
     )
     parser.add_argument(
+        "-e",
         "--entry",
         metavar="MOD|MOD:FUNC",
         help="entry point, e.g. 'mypkg' (runs mypkg.__main__) or 'mypkg.cli:main' (calls the function)",
     )
     parser.add_argument(
+        "-d",
         "--data",
         nargs="+",
         metavar="PATTERN",
         default=None,
         help="embed only data files matching these patterns (default: all non-code files)",
     )
-    parser.add_argument("--no-data", action="store_true", help="do not embed any data files")
+    parser.add_argument("-n", "--no-data", action="store_true", help="do not embed any data files")
     parser.add_argument(
+        "-E",
         "--exclude",
         nargs="+",
         metavar="PATTERN",
@@ -973,6 +976,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="exclude modules and data files matching these patterns",
     )
     parser.add_argument(
+        "-s",
         "--search-path",
         action="append",
         default=[],
@@ -980,11 +984,11 @@ def _build_parser() -> argparse.ArgumentParser:
         dest="search_paths",
         help="extra directory to search for the package (repeatable)",
     )
-    parser.add_argument("--compress", action="store_true", help="store the payload as a zlib-compressed blob")
-    parser.add_argument("--no-shebang", action="store_true", help="do not prepend a shebang / mark executable")
-    parser.add_argument("--no-validate", action="store_true", help="skip build-time compile checks")
-    parser.add_argument("--header", metavar="TEXT", default=None, help="extra comment header line(s)")
-    parser.add_argument("--version", action="version", version=f"st {__version__}")
+    parser.add_argument("-c", "--compress", action="store_true", help="store the payload as a zlib-compressed blob")
+    parser.add_argument("-N", "--no-shebang", action="store_true", help="do not prepend a shebang / mark executable")
+    parser.add_argument("-O", "--no-validate", action="store_true", help="skip build-time compile checks")
+    parser.add_argument("-H", "--header", metavar="TEXT", default=None, help="extra comment header line(s)")
+    parser.add_argument("-v", "--version", action="version", version=f"st {__version__}")
     return parser
 
 

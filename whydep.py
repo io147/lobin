@@ -866,22 +866,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="package name to explain",
     )
     parser.add_argument(
+        "-t",
         "--tree",
         action="store_true",
         help="show dependency chains as a tree",
     )
     parser.add_argument(
+        "-j",
         "--json",
         action="store_true",
         help="write stable JSON to stdout",
     )
     parser.add_argument(
+        "-p",
         "--python",
         metavar="PATH",
         default=sys.executable,
         help="interpreter whose installed environment should be inspected",
     )
     parser.add_argument(
+        "-P",
         "--project",
         metavar="PATH",
         default=".",

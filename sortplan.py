@@ -1170,31 +1170,35 @@ def make_parser() -> argparse.ArgumentParser:
 
     def state_arg(p: argparse.ArgumentParser) -> None:
         p.add_argument(
+            "-s",
             "--state-dir",
             default=str(DEFAULT_STATE),
             help="state/journal directory (default: ~/.sortplan)",
         )
 
     def scan_args(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--config", help="TOML config")
+        p.add_argument("-c", "--config", help="TOML config")
         p.add_argument(
+            "-r",
             "--recursive",
             action="store_true",
             help="scan subdirectories, never traverse directory symlinks",
         )
         p.add_argument(
+            "-f",
             "--follow-symlinks",
             action="store_true",
             help="inspect file symlinks and move the link itself, never its target",
         )
-        p.add_argument("--keep", choices=("oldest", "newest", "shallowest"), default="oldest")
+        p.add_argument("-k", "--keep", choices=("oldest", "newest", "shallowest"), default="oldest")
         p.add_argument(
+            "-m",
             "--max-inspect-ms",
             type=int,
             default=200,
             help="metadata worker timeout; 0 disables metadata",
         )
-        p.add_argument("--json", action="store_true", help="print machine-readable result")
+        p.add_argument("-j", "--json", action="store_true", help="print machine-readable result")
         state_arg(p)
 
     subparsers = parser.add_subparsers(dest="command")
@@ -1203,21 +1207,21 @@ def make_parser() -> argparse.ArgumentParser:
     scan_args(sub_0)
     sub_1 = subparsers.add_parser("dedupe", help="plan duplicate quarantine (does not move anything)")
     sub_1.add_argument("root", nargs="?", default=None, help="scan root; overrides general.root")
-    sub_1.add_argument("--by", choices=["content"], default="content")
+    sub_1.add_argument("-b", "--by", choices=["content"], default="content")
     scan_args(sub_1)
     sub_2 = subparsers.add_parser("apply", help="execute a plan with a durable undo journal")
-    sub_2.add_argument("--plan", required=True)
-    sub_2.add_argument("--yes", action="store_true", default=False, help="required confirmation")
+    sub_2.add_argument("-p", "--plan", required=True)
+    sub_2.add_argument("-y", "--yes", action="store_true", default=False, help="required confirmation")
     sub_3 = subparsers.add_parser("undo", help="undo a journal")
-    sub_3.add_argument("--last", action="store_true", default=False)
-    sub_3.add_argument("--plan-id", default=None)
-    sub_3.add_argument("--json", action="store_true", default=False)
+    sub_3.add_argument("-l", "--last", action="store_true", default=False)
+    sub_3.add_argument("-P", "--plan-id", default=None)
+    sub_3.add_argument("-J", "--json", action="store_true", default=False)
     state_arg(sub_3)
     sub_4 = subparsers.add_parser("explain", help="explain a rule match for an existing file")
     sub_4.add_argument("file")
-    sub_4.add_argument("--config", required=True)
-    sub_4.add_argument("--max-inspect-ms", type=int, default=200)
-    sub_4.add_argument("--json", action="store_true", default=False)
+    sub_4.add_argument("-C", "--config", required=True)
+    sub_4.add_argument("-M", "--max-inspect-ms", type=int, default=200)
+    sub_4.add_argument("-S", "--json", action="store_true", default=False)
     return parser
 
 

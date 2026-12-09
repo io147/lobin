@@ -556,10 +556,11 @@ def main() -> int:
         description="Check a list of HTTP(S) URLs without crawling.",
     )
     parser.add_argument("inputs", nargs="+", help="URL list file(s), literal URLs, or '-' for stdin.")
-    parser.add_argument("--concurrency", type=int, default=20, help="Maximum concurrent requests (default: 20).")
-    parser.add_argument("--per-host", type=int, default=2, help="Maximum simultaneous requests per host (default: 2).")
-    parser.add_argument("--timeout", type=float, default=10, help="Per-request timeout in seconds (default: 10).")
+    parser.add_argument("-c", "--concurrency", type=int, default=20, help="Maximum concurrent requests (default: 20).")
+    parser.add_argument("-p", "--per-host", type=int, default=2, help="Maximum simultaneous requests per host (default: 2).")
+    parser.add_argument("-t", "--timeout", type=float, default=10, help="Per-request timeout in seconds (default: 10).")
     parser.add_argument(
+        "-e",
         "--expect",
         action="append",
         default=[],
@@ -567,6 +568,7 @@ def main() -> int:
         help="Expected status; repeatable. Status may be comma-separated.",
     )
     parser.add_argument(
+        "-E",
         "--expect-content",
         action="append",
         default=[],
@@ -574,18 +576,19 @@ def main() -> int:
         help="Expected body text, or JSON to validate JSON syntax; repeatable.",
     )
     parser.add_argument(
-        "--fail-on", action="append", default=[], help="Failure condition such as status>=500 or tls<14d; repeatable."
+        "-f", "--fail-on", action="append", default=[], help="Failure condition such as status>=500 or tls<14d; repeatable."
     )
-    parser.add_argument("--format", choices=("table", "json", "csv"), default="table")
-    parser.add_argument("--follow", action="store_true", help="Follow redirects and report each hop.")
-    parser.add_argument("--max-redirects", type=int, default=5)
+    parser.add_argument("-F", "--format", choices=("table", "json", "csv"), default="table")
+    parser.add_argument("-o", "--follow", action="store_true", help="Follow redirects and report each hop.")
+    parser.add_argument("-m", "--max-redirects", type=int, default=5)
     parser.add_argument(
+        "-i",
         "--insecure",
         action="store_true",
         help="Disable TLS verification but still report certificate details when available.",
     )
-    parser.add_argument("--http2", action="store_true", help="Request HTTP/2 when supported by the installed libcurl.")
-    parser.add_argument("--retries", type=int, default=2, help="Retries for connect/timeout errors only (default: 2).")
+    parser.add_argument("-H", "--http2", action="store_true", help="Request HTTP/2 when supported by the installed libcurl.")
+    parser.add_argument("-r", "--retries", type=int, default=2, help="Retries for connect/timeout errors only (default: 2).")
     args = parser.parse_args()
 
     if args.concurrency < 1 or args.per_host < 1:

@@ -1330,8 +1330,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         metavar="PATTERN",
         help="ignore all files and directories matching PATTERN (gitignore semantics)",
     )
-    parser.add_argument("--hidden", action="store_true", default=False, help="count hidden files")
+    parser.add_argument("-H", "--hidden", action="store_true", default=False, help="count hidden files")
     parser.add_argument(
+        "-n",
         "--no-ignore",
         action="store_true",
         default=False,
@@ -1373,6 +1374,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "-v", "--verbose", action="store_true", default=False, help="list files whose type could not be recognized"
     )
     parser.add_argument(
+        "-V",
         "--version",
         action="version",
         version=f"tokei.py {__version__} (single-file Python tokei)",

@@ -527,25 +527,27 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="Strip comments and documentation from source files in-place.")
     parser.add_argument("path", nargs="*", help="File(s) or directory/ies to process (default: '.')")
-    parser.add_argument("--json", action="store_true", default=False, help="Output as JSON")
-    parser.add_argument("--include", action="append", default=None, help="Include files matching glob pattern")
-    parser.add_argument("--exclude", action="append", default=None, help="Exclude files matching glob pattern")
+    parser.add_argument("-j", "--json", action="store_true", default=False, help="Output as JSON")
+    parser.add_argument("-i", "--include", action="append", default=None, help="Include files matching glob pattern")
+    parser.add_argument("-e", "--exclude", action="append", default=None, help="Exclude files matching glob pattern")
     parser.add_argument(
+        "-n",
         "--no-default-excludes",
         action="store_true",
         default=False,
         help="Do not exclude common directories (e.g. node_modules, __pycache__, .venv)",
     )
     parser.add_argument(
+        "-N",
         "--no-compact",
         dest="compact",
         action="store_false",
         default=True,
         help="Disable Python whitespace compaction (keep original layout)",
     )
-    parser.add_argument("--stdin", action="store_true", default=False, help="Read source from stdin")
+    parser.add_argument("-s", "--stdin", action="store_true", default=False, help="Read source from stdin")
     parser.add_argument("-l", "--lang", default=None, help="Language/extension for stdin mode (e.g. py, .py, python)")
-    parser.add_argument("--stdin-filename", default="<stdin>", help="Display name for stdin output")
+    parser.add_argument("-S", "--stdin-filename", default="<stdin>", help="Display name for stdin output")
     args = parser.parse_args(argv)
     if args.stdin:
         if not args.lang:

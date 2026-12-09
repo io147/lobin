@@ -1008,6 +1008,7 @@ def main() -> int:
         version=f"%(prog)s {__version__}",
     )
     parser.add_argument(
+        "-f",
         "--fastwalk",
         action="store_true",
         help="Use your optional Rust fastwalk walker instead of pathlib",
@@ -1032,11 +1033,13 @@ def main() -> int:
         help="Stripping backend (default: tree-sitter)",
     )
     parser.add_argument(
+        "-r",
         "--remove-blank-lines",
         action="store_true",
         help="Remove blank lines outside strings (usable alone)",
     )
     parser.add_argument(
+        "-p",
         "--pool-method",
         choices=METHODS,
         default="mp.map",
@@ -1051,8 +1054,9 @@ def main() -> int:
         default=4,
         help="Worker count (default: 4)",
     )
-    parser.add_argument("--chunksize", type=int, help="Pool batch size (default: adaptive, up to 64)")
+    parser.add_argument("-C", "--chunksize", type=int, help="Pool batch size (default: adaptive, up to 64)")
     parser.add_argument(
+        "-e",
         "--exclude-dir",
         action="append",
         default=[],
@@ -1060,6 +1064,7 @@ def main() -> int:
         help="Additional directory basename to prune (repeatable)",
     )
     parser.add_argument(
+        "-E",
         "--exclude",
         action="append",
         default=[],
@@ -1067,6 +1072,7 @@ def main() -> int:
         help="Exclude a basename or path relative to each input directory (repeatable)",
     )
     parser.add_argument(
+        "-x",
         "--exclude-ext",
         action="append",
         default=[],
@@ -1074,73 +1080,87 @@ def main() -> int:
         help="Exclude files with the given extension (repeatable, dot optional)",
     )
     parser.add_argument(
+        "-m",
         "--max-size",
         type=int,
         metavar="BYTES",
         help="Skip files larger than BYTES bytes",
     )
     parser.add_argument(
+        "-R",
         "--report-json",
         type=Path,
         metavar="PATH",
         help="Write an atomic machine-readable run report",
     )
     parser.add_argument(
+        "-o",
         "--error-log",
         type=Path,
         default=Path("strip_python.errors.log"),
         help="Error log with tracebacks (default: strip_python.errors.log; created only on error)",
     )
     parser.add_argument(
+        "-D",
         "--diff",
         action="store_true",
         help="Show unified diffs; combine with --dryrun to preview only",
     )
     parser.add_argument(
+        "-B",
         "--backup",
         action="store_true",
         help="Save originals as NAME.bak; refuse to overwrite existing backups",
     )
     parser.add_argument(
+        "-y",
         "--dryrun",
+        "-Y",
         "--dry-run",
         action="store_true",
         help="Preview changes without writing files or backups",
     )
     parser.add_argument(
+        "-H",
         "--check",
         action="store_true",
         help="Like --dryrun, but exit status is 1 if any file would change",
     )
     parser.add_argument(
+        "-P",
         "--preserve-mtime",
         action="store_true",
         help="Restore original modification time after writing",
     )
     parser.add_argument(
+        "-n",
         "--no-fsync",
         action="store_true",
         help="Skip fsync (useful on Termux / FUSE / network filesystems)",
     )
     parser.add_argument(
+        "-F",
         "--follow-symlinks",
         action="store_true",
         help="Resolve top-level input symlinks (nested symlinks are still refused)",
     )
     parser.add_argument("-t", "--time", action="store_true", help="Show processing time for every file")
     parser.add_argument(
+        "-i",
         "--rich",
         action="store_true",
         help="Rich progress instead of per-file byte reports",
     )
     parser.add_argument(
+        "-O",
         "--color",
         choices=("auto", "always", "never"),
         default="auto",
         help="Color output (default: auto)",
     )
-    parser.add_argument("--log-file", type=Path, help="Also append DEBUG-level Loguru logs to this file")
+    parser.add_argument("-l", "--log-file", type=Path, help="Also append DEBUG-level Loguru logs to this file")
     parser.add_argument(
+        "-L",
         "--log-level",
         choices=("DEBUG", "INFO", "WARNING", "ERROR"),
         default="WARNING",

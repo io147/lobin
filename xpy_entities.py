@@ -976,6 +976,7 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("-v", "--verbose", action="store_true", help="Debug logging (per-file stats)")
     scan = argparse.ArgumentParser(add_help=False)
     scan.add_argument(
+        "-s",
         "--skip-dir",
         action="append",
         default=[],
@@ -987,35 +988,39 @@ def build_parser() -> argparse.ArgumentParser:
 
     ep = sub.add_parser("extract", parents=[common, scan], help="Extract entities from files/dirs/archives")
     ep.add_argument("paths", nargs="*", type=Path, help="Files or directories (default: cwd)")
-    ep.add_argument("--backend", choices=["ast", "libcst", "tree-sitter"], default=None, help=argparse.SUPPRESS)
+    ep.add_argument("-b", "--backend", choices=["ast", "libcst", "tree-sitter"], default=None, help=argparse.SUPPRESS)
     ep.add_argument(
+        "-l",
         "--layout",
         choices=["by-type", "by-folder", "by-file", "flat"],
         default="by-type",
         help="Output directory layout (default: by-type)",
     )
     ep.add_argument(
-        "--format", choices=["py", "txt", "json", "db", "py+json"], default="py", help="Output format (default: py)"
+        "-f", "--format", choices=["py", "txt", "json", "db", "py+json"], default="py", help="Output format (default: py)"
     )
     ep.add_argument(
+        "-k",
         "--kinds",
         type=parse_kinds,
         default=parse_kinds("function,class,constant,method"),
         help="Comma-separated entity types to keep (function implies method)",
     )
     ep.add_argument(
+        "-S",
         "--scope",
         choices=["all", "top-level"],
         default="all",
         help="'all' records methods + nested; 'top-level' only module level",
     )
     ep.add_argument("-o", "--output", type=Path, default=Path("output"), help="Output directory (default: ./output)")
-    ep.add_argument("--db-path", type=Path, default=Path("ext.db"), help="SQLite path for --format db")
-    ep.add_argument("--db-reset", action="store_true", help="Drop the entities table before writing (--format db)")
-    ep.add_argument("--global-imports", action="store_true", help="Also write output/global_imports.py")
-    ep.add_argument("--archives", action="store_true", help="Also scan .zip/.whl/.tar/.tar.gz/.tar.zst archives")
-    ep.add_argument("--toc", action="store_true", help="Also write TOC.txt summarising extracted entities")
+    ep.add_argument("-d", "--db-path", type=Path, default=Path("ext.db"), help="SQLite path for --format db")
+    ep.add_argument("-D", "--db-reset", action="store_true", help="Drop the entities table before writing (--format db)")
+    ep.add_argument("-g", "--global-imports", action="store_true", help="Also write output/global_imports.py")
+    ep.add_argument("-a", "--archives", action="store_true", help="Also scan .zip/.whl/.tar/.tar.gz/.tar.zst archives")
+    ep.add_argument("-t", "--toc", action="store_true", help="Also write TOC.txt summarising extracted entities")
     ep.add_argument(
+        "-n",
         "--name-filter",
         type=compile_regex,
         default=None,
@@ -1023,47 +1028,48 @@ def build_parser() -> argparse.ArgumentParser:
         help="Keep only entities whose name matches REGEX (re.search)",
     )
     ep.add_argument(
-        "--exclude-private", action="store_true", help="Skip names starting with '_' (dunder names are kept)"
+        "-e", "--exclude-private", action="store_true", help="Skip names starting with '_' (dunder names are kept)"
     )
     ep.add_argument(
-        "--no-imports", action="store_true", help="Don't infer/prepend stdlib imports to extracted entity files"
+        "-N", "--no-imports", action="store_true", help="Don't infer/prepend stdlib imports to extracted entity files"
     )
     ep.add_argument("-j", "--jobs", type=int, default=1, help="Parallel parse workers (0 = all CPUs; default: 1)")
-    ep.add_argument("--dry-run", action="store_true", help="List what would be extracted; write nothing")
-    ep.add_argument("--strict", action="store_true", help="Exit with status 2 if any file failed to parse")
+    ep.add_argument("-r", "--dry-run", action="store_true", help="List what would be extracted; write nothing")
+    ep.add_argument("-T", "--strict", action="store_true", help="Exit with status 2 if any file failed to parse")
     ep.set_defaults(func=cmd_extract)
 
     np_ = sub.add_parser("nodes", parents=[common, scan], help="Extract top-level node bodies")
     np_.add_argument("paths", nargs="*", type=Path)
-    np_.add_argument("--kind", choices=["class", "func", "docstrings", "comments", "all"], default="func")
+    np_.add_argument("-K", "--kind", choices=["class", "func", "docstrings", "comments", "all"], default="func")
     np_.add_argument("-o", "--output", type=Path, default=Path("output"))
-    np_.add_argument("--filename", default="imports.py", help="Output file name per folder (default: imports.py)")
+    np_.add_argument("-F", "--filename", default="imports.py", help="Output file name per folder (default: imports.py)")
     np_.set_defaults(func=cmd_nodes)
 
     sp = sub.add_parser("sexpr", parents=[common], help="Print libcst S-expression")
     sp.add_argument("file", type=Path)
-    sp.add_argument("--pretty", action="store_true", help="Indent one node per line")
-    sp.add_argument("--max-depth", type=int, default=0, help="Truncate below this depth (0 = unlimited)")
-    sp.add_argument("--with-trivia", action="store_true", help="Include whitespace/newline nodes")
+    sp.add_argument("-p", "--pretty", action="store_true", help="Indent one node per line")
+    sp.add_argument("-m", "--max-depth", type=int, default=0, help="Truncate below this depth (0 = unlimited)")
+    sp.add_argument("-w", "--with-trivia", action="store_true", help="Include whitespace/newline nodes")
     sp.set_defaults(func=cmd_sexpr)
 
     fp = sub.add_parser("funcnames", parents=[common], help="List function names in a file")
     fp.add_argument("file", type=Path)
     fp.add_argument(
+        "-i",
         "--skip-main",
         action=argparse.BooleanOptionalAction,
         default=True,
         help="Exclude a function literally named 'main' (default: on; --no-skip-main to disable)",
     )
-    fp.add_argument("--include-async", action="store_true", help="Also list 'async def' functions")
-    fp.add_argument("--lines", action="store_true", help="Show line numbers")
+    fp.add_argument("-I", "--include-async", action="store_true", help="Also list 'async def' functions")
+    fp.add_argument("-L", "--lines", action="store_true", help="Show line numbers")
     fp.set_defaults(func=cmd_funcnames)
 
     cp = sub.add_parser("constants", parents=[common, scan], help="Extract module-level UPPER_CASE constants")
     cp.add_argument("paths", nargs="*", type=Path)
-    cp.add_argument("--format", choices=["py", "list"], default="py")
+    cp.add_argument("-O", "--format", choices=["py", "list"], default="py")
     cp.add_argument("-o", "--output", type=Path, default=Path("output"))
-    cp.add_argument("--exclude-private", action="store_true", help="Skip constants starting with '_'")
+    cp.add_argument("-E", "--exclude-private", action="store_true", help="Skip constants starting with '_'")
     cp.set_defaults(func=cmd_constants)
     return ap
 

@@ -967,6 +967,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
+        "-V",
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
@@ -986,6 +987,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(f"Number of parallel worker processes (default: {MAX_WORKERS})."),
     )
     parser.add_argument(
+        "-n",
         "--no-parallel",
         action="store_true",
         help="Process files sequentially; useful on low-memory Termux devices.",
@@ -997,6 +999,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Suppress terser's own stdout/stderr streams.",
     )
     parser.add_argument(
+        "-S",
         "--summary-only",
         action="store_true",
         help="Suppress per-file non-error status lines and show only the summary.",
@@ -1008,26 +1011,31 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Print diagnostic details for skipped files.",
     )
     parser.add_argument(
+        "-d",
         "--dry-run",
         action="store_true",
         help="Run and validate minification without modifying any files.",
     )
     parser.add_argument(
+        "-b",
         "--backup",
         action="store_true",
         help="Keep a <file>.bak copy before replacing each changed file.",
     )
     parser.add_argument(
+        "-H",
         "--human-bytes",
         action="store_true",
         help="Format byte deltas and totals with binary IEC units.",
     )
     parser.add_argument(
+        "-N",
         "--no-color",
         action="store_true",
         help="Disable ANSI colors in Rich console output.",
     )
     parser.add_argument(
+        "-m",
         "--max-errors",
         type=_positive_int,
         default=None,
@@ -1035,6 +1043,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Stop processing after N file errors.",
     )
     parser.add_argument(
+        "-e",
         "--ext",
         action="append",
         type=_normalize_suffix,
@@ -1043,6 +1052,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(f"File extension to include (repeatable; replaces defaults: {default_extensions})."),
     )
     parser.add_argument(
+        "-E",
         "--exclude-dir",
         action="append",
         default=[],
@@ -1050,6 +1060,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Additional directory name to skip during traversal (repeatable).",
     )
     parser.add_argument(
+        "-x",
         "--exclude",
         action="append",
         default=[],
@@ -1057,6 +1068,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help=("Exclude files matching a glob pattern; matches either the relative path or filename (repeatable)."),
     )
     parser.add_argument(
+        "-k",
         "--skip-min",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -1070,6 +1082,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Skip files with at most one line as likely already minified.",
     )
     parser.add_argument(
+        "-M",
         "--min-savings",
         type=_non_negative_int,
         default=DEFAULT_MIN_SAVINGS_BYTES,
@@ -1077,28 +1090,33 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(f"Minimum byte reduction required to replace a file (default: {DEFAULT_MIN_SAVINGS_BYTES})."),
     )
     parser.add_argument(
+        "-a",
         "--mangle",
         action=argparse.BooleanOptionalAction,
         default=True,
         help="Pass --mangle to terser (default: on). Use --no-mangle to skip.",
     )
     parser.add_argument(
+        "-c",
         "--compress",
         action=argparse.BooleanOptionalAction,
         default=True,
         help=("Pass --compress to terser (default: on). Use --no-compress to skip."),
     )
     parser.add_argument(
+        "-t",
         "--toplevel",
         action="store_true",
         help=("Pass --toplevel to terser. Requires --mangle or --compress to have any effect."),
     )
     parser.add_argument(
+        "-o",
         "--module",
         action="store_true",
         help="Pass --module to terser (treat input as an ES module).",
     )
     parser.add_argument(
+        "-C",
         "--ecma",
         type=int,
         default=None,
@@ -1106,28 +1124,33 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Pass --ecma N to terser (for example: 5, 2015, 2020).",
     )
     parser.add_argument(
+        "-O",
         "--comments",
         default=None,
         metavar="MODE",
         help="Pass --comments MODE to terser (for example: false, some, all).",
     )
     parser.add_argument(
+        "-K",
         "--keep-fnames",
         action="store_true",
         default=True,
         help="Pass --keep-fnames to terser to preserve function names.",
     )
     parser.add_argument(
+        "-p",
         "--keep-classnames",
         action="store_true",
         help="Pass --keep-classnames to terser to preserve class names.",
     )
     parser.add_argument(
+        "-A",
         "--safari10",
         action="store_true",
         help="Pass --safari10 to terser to work around Safari 10/11 loop bugs.",
     )
     parser.add_argument(
+        "-f",
         "--config-file",
         type=Path,
         default=None,
@@ -1135,12 +1158,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Pass --config-file FILE to terser.",
     )
     parser.add_argument(
+        "-T",
         "--terser",
         default="terser",
         metavar="PATH",
         help="Path or name of the terser executable (default: search PATH).",
     )
     parser.add_argument(
+        "-r",
         "--terser-arg",
         action="append",
         default=[],
@@ -1148,6 +1173,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Extra raw argument forwarded to terser (repeatable).",
     )
     parser.add_argument(
+        "-i",
         "--timeout",
         type=_positive_float,
         default=DEFAULT_TIMEOUT,

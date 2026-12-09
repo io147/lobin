@@ -613,25 +613,27 @@ def main(argv: list[str] | None = None) -> int:
         description="Offline, explainable source scanner; candidate values are never output.",
     )
     parser.add_argument("path", nargs="?", default=".", help="directory to scan")
-    parser.add_argument("--json", action="store_true", help="print JSON report")
-    parser.add_argument("--sarif", action="store_true", help="print SARIF 2.1.0")
+    parser.add_argument("-j", "--json", action="store_true", help="print JSON report")
+    parser.add_argument("-s", "--sarif", action="store_true", help="print SARIF 2.1.0")
     parser.add_argument(
+        "-r",
         "--report",
         action="store_true",
         help="print the human-readable report (the default)",
     )
     parser.add_argument(
+        "-f",
         "--fail-on",
         choices=("high", "medium", "low"),
         default=None,
         help="exit non-zero when a finding meets this confidence threshold",
     )
-    parser.add_argument("--baseline", default=".secret-scan-baseline.json")
-    parser.add_argument("--no-baseline", action="store_true")
-    parser.add_argument("--explain", metavar="PATH:LINE")
-    parser.add_argument("--baseline-update", action="store_true")
-    parser.add_argument("--reason", help="required justification for baseline update")
-    parser.add_argument("--expires", help="baseline expiry date (YYYY-MM-DD)")
+    parser.add_argument("-b", "--baseline", default=".secret-scan-baseline.json")
+    parser.add_argument("-n", "--no-baseline", action="store_true")
+    parser.add_argument("-e", "--explain", metavar="PATH:LINE")
+    parser.add_argument("-B", "--baseline-update", action="store_true")
+    parser.add_argument("-R", "--reason", help="required justification for baseline update")
+    parser.add_argument("-E", "--expires", help="baseline expiry date (YYYY-MM-DD)")
     args = parser.parse_args(argv)
 
     root = Path(args.path).resolve()

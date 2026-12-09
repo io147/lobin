@@ -2319,38 +2319,44 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="One-shot terminal SVG viewer with PNG auto-save.")
     parser.add_argument("files", nargs="+", metavar="SVG", help="SVG file(s), glob patterns allowed")
     parser.add_argument(
+        "-r",
         "--renderer",
         choices=[r.value for r in Renderer],
         default=Renderer.auto.value,
         help="terminal output backend (default: auto-detect)",
     )
     parser.add_argument(
+        "-e",
         "--engine",
         choices=[e.value for e in Engine],
         default=Engine.auto.value,
         help="rendering engine (default: cairosvg if importable)",
     )
     parser.add_argument(
+        "-b",
         "--bg",
         default=None,
         metavar="COLOR",
         help="background color for transparency (name or hex); 'none' keeps alpha in saved PNGs only",
     )
     parser.add_argument(
+        "-p",
         "--png",
         default=None,
         metavar="PATH",
         help="save PNG to exactly this path (single input only)",
     )
     parser.add_argument(
+        "-P",
         "--png-width",
         type=int,
         default=None,
         metavar="PX",
         help="width of saved PNGs (default: intrinsic, capped at 512 px on the long side)",
     )
-    parser.add_argument("--no-save", action="store_true", help="do not auto-save <file>.svg.png")
+    parser.add_argument("-n", "--no-save", action="store_true", help="do not auto-save <file>.svg.png")
     parser.add_argument(
+        "-s",
         "--ss",
         type=int,
         default=3,
@@ -2358,6 +2364,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="supersampling factor for the built-in engine",
     )
     parser.add_argument(
+        "-w",
         "--width",
         type=int,
         default=None,
@@ -2365,14 +2372,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="maximum terminal columns to use",
     )
     parser.add_argument(
+        "-c",
         "--color",
         choices=[c.value for c in Color],
         default=Color.auto.value,
         help="color depth for half-block output",
     )
     parser.add_argument("-q", "--quiet", action="store_true", help="suppress status messages on stderr")
-    parser.add_argument("--verbose", action="store_true", help="extra diagnostics on stderr")
+    parser.add_argument("-v", "--verbose", action="store_true", help="extra diagnostics on stderr")
     parser.add_argument(
+        "-V",
         "--version",
         action="version",
         version=f"svgview.py {__version__}",

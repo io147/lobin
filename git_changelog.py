@@ -2617,6 +2617,7 @@ def changelog(
     write: Annotated[
         Path | None,
         typer.Option(
+            "-w",
             "--write",
             metavar="FILE",
             help=f"Insert the notes into FILE below '{CHANGELOG_MARKER}' instead of printing them.",
@@ -2624,11 +2625,12 @@ def changelog(
     ] = None,
     replace: Annotated[
         bool,
-        typer.Option("--replace", help="With --write: regenerate an entry that already exists."),
+        typer.Option("-r", "--replace", help="With --write: regenerate an entry that already exists."),
     ] = False,
     max_items: Annotated[
         int | None,
         typer.Option(
+            "-m",
             "--max-items",
             min=0,
             help="Noise budget: maximum number of bullets (0 = unlimited).",
@@ -2638,6 +2640,7 @@ def changelog(
     offline: Annotated[
         bool,
         typer.Option(
+            "-o",
             "--offline",
             envvar="GIT_CHANGELOG_OFFLINE",
             help="Never call `gh` for pull-request descriptions.",
@@ -2646,15 +2649,17 @@ def changelog(
     pr_limit: Annotated[
         int,
         typer.Option(
+            "-p",
             "--pr-limit",
             min=0,
             help="Read at most this many pull-request descriptions, most important changes first.",
         ),
     ] = DEFAULT_PR_LOOKUPS,
-    api: Annotated[bool, typer.Option("--api/--no-api", help="Include the public API diff in the notes.")] = True,
+    api: Annotated[bool, typer.Option("-P", "--api/--no-api", help="Include the public API diff in the notes.")] = True,
     api_path: Annotated[
         list[str] | None,
         typer.Option(
+            "-i",
             "--api-path",
             metavar="PATH",
             help="Limit the API diff to PATH, relative to the repository root (repeatable).",
@@ -2663,6 +2668,7 @@ def changelog(
     migration_file: Annotated[
         list[str] | None,
         typer.Option(
+            "-M",
             "--migration-file",
             metavar="NAME",
             help="File whose additions count as migration notes (repeatable).",
@@ -2675,7 +2681,7 @@ def changelog(
     ] = 0,
     version: Annotated[
         bool,
-        typer.Option("--version", callback=_version_callback, is_eager=True, help="Show the version."),
+        typer.Option("-V", "--version", callback=_version_callback, is_eager=True, help="Show the version."),
     ] = False,
 ) -> None:
     from rich.console import Console

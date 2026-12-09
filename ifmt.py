@@ -1055,12 +1055,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Files or directories to format (defaults to '.' recursively).",
     )
     parser.add_argument(
+        "-i",
         "--indent-width",
         type=int,
         default=DEFAULT_INDENT_WIDTH,
         help=f"Indentation width in spaces (default: {DEFAULT_INDENT_WIDTH}).",
     )
     parser.add_argument(
+        "-m",
         "--max-line-length",
         type=int,
         default=DEFAULT_MAX_LINE_LENGTH,
@@ -1080,11 +1082,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Check if files are formatted without modifying them.",
     )
     parser.add_argument(
+        "-d",
         "--diff",
         action="store_true",
         help="Print unified diffs for files that would change without modifying them.",
     )
     parser.add_argument(
+        "-C",
         "--color",
         nargs="?",
         choices=("auto", "always", "never"),
@@ -1093,6 +1097,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Colorize diff and status output: auto, always, or never (default: auto).",
     )
     parser.add_argument(
+        "-n",
         "--no-color",
         action="store_const",
         const="never",
@@ -1100,6 +1105,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Disable colored output (equivalent to --color=never).",
     )
     parser.add_argument(
+        "-W",
         "--warn-line-length",
         action="store_true",
         help="Warn about lines exceeding --max-line-length.",

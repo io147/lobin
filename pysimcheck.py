@@ -17,13 +17,22 @@ import shutil
 import subprocess
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable
 
+try:
+    from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn, TimeElapsedColumn
+except ImportError:  # Rich is optional; analysis remains usable without it.
+    Progress = None  # type: ignore[assignment,misc]
+
+VERSION = "1.0"
 DEFAULT_EXCLUDES = {".git", ".venv", "venv", "__pycache__", ".tox", "node_modules", ".mypy_cache"}
-MAX_TEXT_BYTES = 2_000_000
+MAX_EXACT_TEXT_CHARS = 10_000
+DEFAULT_MINHASH_PERMUTATIONS = 32
 TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 IMPORT_TO_DIST = {
     "PIL": "Pillow",
@@ -91,6 +100,21 @@ def tokens(text: str) -> list[str]:
     return TOKEN_RE.findall(text.lower())
 
 
+@lru_cache(maxsize=65_536)
+def _md5_digest(item: str) -> bytes:
+    return hashlib.md5(item.encode("utf-8")).digest()
+
+
+@lru_cache(maxsize=65_536)
+def _sha256_digest(item: str) -> bytes:
+    return hashlib.sha256(item.encode("utf-8")).digest()
+
+
+@lru_cache(maxsize=65_536)
+def _shingle_hash(item: str) -> int:
+    return int.from_bytes(_md5_digest(item)[:8], "big")
+
+
 def shingles(items: list[str], size: int = 3) -> set[str]:
     if not items:
         return set()
@@ -101,32 +125,35 @@ def shingles(items: list[str], size: int = 3) -> set[str]:
 
 def simhash64(items: Iterable[str]) -> int:
     counts = [0] * 64
-    for item in items:
-        value = int.from_bytes(hashlib.md5(item.encode("utf-8")).digest()[:8], "big")
+    for item, weight in Counter(items).items():
+        value = _shingle_hash(item)
         for bit in range(64):
-            counts[bit] += 1 if (value >> bit) & 1 else -1
+            counts[bit] += weight if (value >> bit) & 1 else -weight
     return sum(1 << bit for bit, count in enumerate(counts) if count >= 0)
 
 
-def minhash(items: Iterable[str], permutations: int = 128) -> list[int]:
-    values = set(items)
+@lru_cache(maxsize=8)
+def _minhash_coefficients(permutations: int) -> tuple[tuple[int, int], ...]:
+    coefficients = []
+    for index in range(permutations):
+        digest = hashlib.md5(f"perm{index}".encode()).digest()
+        coefficients.append((int.from_bytes(digest[:8], "little") | 1, int.from_bytes(digest[8:], "little")))
+    return tuple(coefficients)
+
+
+def minhash(items: Iterable[str], permutations: int = DEFAULT_MINHASH_PERMUTATIONS) -> list[int]:
+    values = items if isinstance(items, set) else set(items)
     if not values:
         return [0] * permutations
     mask = (1 << 61) - 1
-    hashes = [int.from_bytes(hashlib.md5(x.encode("utf-8")).digest()[:8], "big") for x in values]
-    result = []
-    for index in range(permutations):
-        digest = hashlib.md5(f"perm{index}".encode()).digest()
-        a = int.from_bytes(digest[:8], "little") | 1
-        b = int.from_bytes(digest[8:], "little")
-        result.append(min((a * value + b) & mask for value in hashes))
-    return result
+    hashes = [_shingle_hash(item) for item in values]
+    return [min((a * value + b) & mask for value in hashes) for a, b in _minhash_coefficients(permutations)]
 
 
 def bloom_signature(items: Iterable[str], size: int = 4096, hashes: int = 3) -> int:
     bits = 0
-    for item in items:
-        digest = hashlib.sha256(item.encode("utf-8")).digest()
+    for item in set(items):
+        digest = _sha256_digest(item)
         for index in range(hashes):
             pos = int.from_bytes(digest[index * 4 : index * 4 + 4], "big") % size
             bits |= 1 << pos
@@ -138,9 +165,9 @@ def jaccard(left: set[Any], right: set[Any]) -> float:
     return len(left & right) / len(union) if union else 0.0
 
 
-def ctp_hash(text: str) -> str:
+def ctp_hash(text: str, words: list[str] | None = None) -> str:
     """Small built-in block-digest signature (ssdeep-like, not wire-compatible)."""
-    data = " ".join(tokens(text)).encode("utf-8")
+    data = " ".join(tokens(text) if words is None else words).encode("utf-8")
     if not data:
         return "0:0:"
     block = 3
@@ -169,6 +196,7 @@ def file_digest(text: str, algorithm: str = "sha256") -> str:
     return hashlib.new(algorithm, text.encode("utf-8", errors="replace")).hexdigest()
 
 
+@lru_cache(maxsize=1024)
 def _module_origin(module: str) -> str | None:
     try:
         spec = importlib.util.find_spec(module)
@@ -214,7 +242,7 @@ def analyze_file(path: Path, local_names: set[str]) -> dict[str, Any]:
             "sloc": len(nonblank),
             "comments": comments,
             "blank": len(lines) - len(nonblank),
-            "sha256": file_digest(text)[:16],
+            "sha256": "",
         },
         "imports": [],
         "stdlib_imports": set(),
@@ -268,16 +296,18 @@ def analyze_file(path: Path, local_names: set[str]) -> dict[str, Any]:
     return add_fingerprints(record)
 
 
-def add_fingerprints(record: dict[str, Any], permutations: int = 128) -> dict[str, Any]:
+def add_fingerprints(record: dict[str, Any], permutations: int = DEFAULT_MINHASH_PERMUTATIONS) -> dict[str, Any]:
     words = tokens(record["text"])
-    record["tokens"] = words
+    record["tokens"] = set(words)
     record["shingles"] = shingles(words)
+    sha256 = file_digest(record["text"])
+    record["stats"]["sha256"] = sha256[:16]
     record["hashes"] = {
-        "sha256": file_digest(record["text"]),
+        "sha256": sha256,
         "simhash": simhash64(words),
         "minhash": minhash(record["shingles"], permutations),
         "bloom": bloom_signature(words),
-        "ctph": ctp_hash(record["text"]),
+        "ctph": ctp_hash(record["text"], words),
     }
     if BACKENDS["ssdeep"]:
         try:
@@ -343,17 +373,76 @@ def scan_files(
     return sorted(set(found))
 
 
-def compare_files(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+def progress_context(enabled: bool):
+    if Progress is None or not enabled or not getattr(sys.stderr, "isatty", lambda: False)():
+        return nullcontext(None)
+    return Progress(
+        SpinnerColumn(),
+        TextColumn("{task.description}"),
+        BarColumn(),
+        TaskProgressColumn(),
+        TimeElapsedColumn(),
+        transient=True,
+    )
+
+
+def analyze_paths(
+    paths: list[Path], local_names: set[str], workers: int, args: argparse.Namespace, progress: Any = None
+) -> list[dict[str, Any]]:
+    files: list[dict[str, Any]] = []
+    task = progress.add_task("Analyzing files", total=len(paths)) if progress else None
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = {pool.submit(analyze_file, path, local_names): path for path in paths}
+        for future in as_completed(futures):
+            try:
+                record = future.result()
+                files.append(record)
+            except Exception as exc:
+                if not args.quiet:
+                    print(f"[pysimcheck] skipping {futures[future]}: {exc}", file=sys.stderr)
+            finally:
+                if task is not None:
+                    progress.advance(task)
+    files.sort(key=lambda f: f["path"])
+    return files
+
+
+def compare_all(
+    files: list[dict[str, Any]], args: argparse.Namespace, progress: Any = None
+) -> tuple[list[dict[str, Any]], int]:
+    pairs: list[dict[str, Any]] = []
+    total_pairs = len(files) * (len(files) - 1) // 2
+    task = progress.add_task("Comparing file pairs", total=total_pairs) if progress and total_pairs else None
+    completed = 0
+    for i in range(len(files)):
+        for j in range(i + 1, len(files)):
+            pair = compare_files(files[i], files[j], fast_text=args.fast_text, exact_text=args.exact_text)
+            if pair["best"] >= args.threshold:
+                pairs.append(pair)
+            completed += 1
+            if task is not None and (completed % 128 == 0 or completed == total_pairs):
+                progress.update(task, completed=completed)
+    pairs.sort(key=lambda p: (-p["best"], p["a"].lower(), p["b"].lower()))
+    return pairs, total_pairs
+
+
+def compare_files(
+    left: dict[str, Any], right: dict[str, Any], *, fast_text: bool = False, exact_text: bool = False
+) -> dict[str, Any]:
     a, b = left["text"], right["text"]
-    ta, tb = set(left["tokens"]), set(right["tokens"])
+    ta, tb = left["tokens"], right["tokens"]
     common, union = len(ta & tb), len(ta | tb)
     precision = common / len(ta) if ta else 0.0
     recall = common / len(tb) if tb else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     sa, sb = left["shingles"], right["shingles"]
-    text_ratio = (
-        difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if max(len(a), len(b)) <= MAX_TEXT_BYTES else None
-    )
+    shingle_score = jaccard(sa, sb)
+    if fast_text:
+        text_ratio = shingle_score
+    elif exact_text or max(len(a), len(b)) <= MAX_EXACT_TEXT_CHARS:
+        text_ratio = difflib.SequenceMatcher(None, a, b, autojunk=not exact_text).ratio()
+    else:
+        text_ratio = None
     h1, h2 = left["hashes"], right["hashes"]
     sim = 1.0 - ((h1["simhash"] ^ h2["simhash"]).bit_count() / 64)
     minhash_score = (
@@ -372,7 +461,7 @@ def compare_files(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]
         "containment": common / min(len(ta), len(tb)) if min(len(ta), len(tb)) else 0.0,
         "simhash": sim,
         "minhash": minhash_score,
-        "shingle_jaccard": jaccard(sa, sb),
+        "shingle_jaccard": shingle_score,
         "bloom": bloom_score,
         "ctph": ctp_similarity(h1["ctph"], h2["ctph"]),
         "exact": h1["sha256"] == h2["sha256"],
@@ -649,47 +738,59 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "-o", "--output", default=None, help="HTML report path (default: sim_report.html inside directory)"
     )
-    parser.add_argument("--no-requirements", action="store_true", help="do not write requirements.txt")
+    parser.add_argument("-n", "--no-requirements", action="store_true", help="do not write requirements.txt")
     parser.add_argument(
-        "--threshold", type=float, default=0.0, help="minimum best similarity score to include, 0–1 (default: 0)"
+        "-t", "--threshold", type=float, default=0.0, help="minimum best similarity score to include, 0–1 (default: 0)"
     )
     parser.add_argument("-j", "--workers", type=int, default=0, help="analysis workers; 0 selects up to 4 CPUs")
-    parser.add_argument("--minhash-perm", type=int, default=128, help="number of built-in MinHash permutations")
     parser.add_argument(
+        "-m",
+        "--minhash-perm",
+        type=int,
+        default=DEFAULT_MINHASH_PERMUTATIONS,
+        help=f"number of built-in MinHash permutations (default: {DEFAULT_MINHASH_PERMUTATIONS})",
+    )
+    parser.add_argument(
+        "-N",
         "--no-hashes",
         action="store_true",
         help="reserved for compatibility; lightweight built-in fingerprints remain enabled",
     )
     parser.add_argument("-r", "--recursive", action="store_true", help="include subdirectories")
-    parser.add_argument("--include", default="*.py", help="filename glob to include")
-    parser.add_argument("--exclude", action="append", default=[], help="directory or glob to exclude (repeatable)")
-    parser.add_argument("--min-size", type=int, default=0, help="minimum file size in bytes")
+    parser.add_argument("-i", "--include", default="*.py", help="filename glob to include")
+    parser.add_argument("-e", "--exclude", action="append", default=[], help="directory or glob to exclude (repeatable)")
+    parser.add_argument("-M", "--min-size", type=int, default=0, help="minimum file size in bytes")
     parser.add_argument(
-        "--max-size", type=int, default=10 * 1024 * 1024, help="maximum file size in bytes; 0 disables limit"
+        "-a", "--max-size", type=int, default=10 * 1024 * 1024, help="maximum file size in bytes; 0 disables limit"
     )
-    parser.add_argument("--follow-symlinks", action="store_true", help="follow symlinked files")
+    parser.add_argument("-f", "--follow-symlinks", action="store_true", help="follow symlinked files")
     parser.add_argument(
-        "--fast-text", action="store_true", help="use token-shingle Jaccard in place of difflib for text score"
+        "-F", "--fast-text", action="store_true", help="skip difflib and use token-shingle Jaccard for text score"
     )
-    parser.add_argument("--top", type=int, default=0, help="show only the top N pairs in reports; 0 means all")
     parser.add_argument(
-        "--title", default="Python Script Similarity Report", help="report title (HTML heading uses standard title)"
+        "--exact-text", action="store_true", help="force full, slower difflib text comparisons for every pair"
+    )
+    parser.add_argument("-T", "--top", type=int, default=0, help="show only the top N pairs in reports; 0 means all")
+    parser.add_argument(
+        "-I", "--title", default="Python Script Similarity Report", help="report title (HTML heading uses standard title)"
     )
     parser.add_argument("-J", "--json", dest="json_out", default=None, metavar="PATH", help="also write JSON data")
     parser.add_argument(
-        "--markdown", dest="markdown_out", default=None, metavar="PATH", help="also write Markdown report"
+        "-A", "--markdown", dest="markdown_out", default=None, metavar="PATH", help="also write Markdown report"
     )
     parser.add_argument(
-        "--fail-on-duplicates", action="store_true", help="exit with status 2 if duplicates are detected"
+        "-l", "--fail-on-duplicates", action="store_true", help="exit with status 2 if duplicates are detected"
     )
     parser.add_argument("-q", "--quiet", action="store_true", help="suppress progress output")
     parser.add_argument("-v", "--verbose", action="store_true", help="print extra progress information")
-    parser.add_argument("--version", action="version", version=f"pysimcheck {VERSION}")
+    parser.add_argument("-V", "--version", action="version", version=f"pysimcheck {VERSION}")
     args = parser.parse_args(argv)
     if not 0 <= args.threshold <= 1:
         parser.error("--threshold must be between 0 and 1")
     if args.minhash_perm < 1:
         parser.error("--minhash-perm must be at least 1")
+    if args.fast_text and args.exact_text:
+        parser.error("--fast-text and --exact-text are mutually exclusive")
     return args
 
 
@@ -723,33 +824,12 @@ def run(argv: list[str] | None = None) -> int:
 
     local_names = {p.stem for p in paths}
     workers = args.workers if args.workers > 0 else min(os.cpu_count() or 1, 4)
-    if not args.quiet:
+    show_rich_progress = Progress is not None and not args.quiet and getattr(sys.stderr, "isatty", lambda: False)()
+    if not args.quiet and not show_rich_progress:
         print(f"[pysimcheck] scanning {root} — {len(paths)} file(s), {workers} worker(s)")
-    files: list[dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(analyze_file, path, local_names): path for path in paths}
-        for future in as_completed(futures):
-            try:
-                record = future.result()
-                if args.fast_text:
-                    record["fast_text_score"] = True
-                files.append(record)
-            except Exception as exc:
-                if not args.quiet:
-                    print(f"[pysimcheck] skipping {futures[future]}: {exc}", file=sys.stderr)
-    files.sort(key=lambda f: f["path"])
-
-    pairs = []
-    total_pairs = len(files) * (len(files) - 1) // 2
-    if total_pairs:
-        for i in range(len(files)):
-            for j in range(i + 1, len(files)):
-                pair = compare_files(files[i], files[j])
-                if args.fast_text:
-                    pair["text_ratio"] = pair["shingle_jaccard"]
-                if pair["best"] >= args.threshold:
-                    pairs.append(pair)
-    pairs.sort(key=lambda p: (-p["best"], p["a"].lower(), p["b"].lower()))
+    with progress_context(not args.quiet) as progress:
+        files = analyze_paths(paths, local_names, workers, args, progress)
+        pairs, total_pairs = compare_all(files, args, progress)
     duplicates = collect_duplicates(files)
     requirements = build_requirements(files)
     stats = {
@@ -762,6 +842,14 @@ def run(argv: list[str] | None = None) -> int:
         "Exact duplicate file groups": len(duplicates["exact_files"]),
         "Pairs evaluated": total_pairs,
         "Pairs included": len(pairs),
+        "MinHash permutations per file": args.minhash_perm,
+        "Text comparison policy": (
+            "full difflib for all pairs"
+            if args.exact_text
+            else "shingle score only"
+            if args.fast_text
+            else f"difflib up to {MAX_EXACT_TEXT_CHARS:,} characters; fingerprints above"
+        ),
         "Analysis elapsed seconds": round(time.perf_counter() - started, 2),
     }
     report_pairs = pairs[: args.top] if args.top > 0 else pairs

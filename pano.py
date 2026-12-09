@@ -1,5 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/env python
+"""A small curses-based Python editor with a built-in debugger.
+
+Open one file with ``pano.py FILE`` or start at a location with
+``pano.py +LINE[,COLUMN] FILE``.
+"""
 from __future__ import annotations
+import argparse
 import builtins
 import contextlib
 import ctypes
@@ -13,6 +19,7 @@ import os
 import queue
 import re
 import reprlib
+import rlcompleter
 import shlex
 import shutil
 import sys
@@ -1316,6 +1323,48 @@ class Editor:
         self.x += len(s)
         return None
 
+    def complete_name(self) -> None:
+        """Complete a Python identifier using the standard-library rlcompleter."""
+        line = self.lines[self.y]
+        before = line[: self.x]
+        match = re.search(r"[A-Za-z_]\w*$", before)
+        if match is None:
+            self.msg = "Place the cursor after a Python name prefix"
+            return
+        if match.start() and before[match.start() - 1] == ".":
+            self.msg = "Attribute completion is not available"
+            return
+
+        names = set(BUILTINS)
+        names.update(re.findall(r"\b[A-Za-z_]\w*\b", "\n".join(self.lines)))
+        if self.dbg and self.dbg.snap:
+            for key in ("locals", "globals"):
+                values = self.dbg.snap.get(key) or []
+                names.update(item[0] for item in values if item and isinstance(item[0], str))
+        completer = rlcompleter.Completer(dict.fromkeys(names))
+        prefix = match.group()
+        candidates: list[str] = []
+        state = 0
+        while (candidate := completer.complete(prefix, state)) is not None:
+            if candidate != prefix and candidate not in candidates:
+                candidates.append(candidate)
+            state += 1
+        if not candidates:
+            self.msg = "No Python name matches"
+            return
+        common = os.path.commonprefix(candidates)
+        replacement = candidates[0] if len(candidates) == 1 else common
+        if replacement == prefix:
+            shown = ", ".join(candidates[:8])
+            extra = " …" if len(candidates) > 8 else ""
+            self.msg = "Matches: " + shown + extra
+            return
+        self.begin_edit(None)
+        self.lines[self.y] = line[: match.start()] + replacement + line[self.x :]
+        self.x = match.start() + len(replacement)
+        self.version += 1
+        self.msg = "Completed: " + replacement
+
     def f_backspace(self) -> None:
         if self.x > 0:
             self.begin_edit("bs")
@@ -1858,7 +1907,7 @@ class Editor:
             "",
             "Movement:  arrows, Home/End, PgUp/PgDn, Ctrl-arrows (word), M-\\ first line, M-/ last line",
             "Editing:   Tab = indent (aligned to the file's indentation style), Shift-Tab / M-{ = unindent,",
-            '           M-} indent, M-3 toggle "# " comment (all work on the marked block too)',
+            '           M-} indent, M-3 toggle "# " comment, Ctrl-Space completes Python names',
             "Pasting from the terminal uses bracketed paste: no auto-indent mangling.",
             "",
             "Key bindings (from nanorc):",
@@ -1924,6 +1973,9 @@ class Editor:
 
     def handle(self, name: str, ch: Any) -> None:
         self.match = None
+        if name == "^@":
+            self.complete_name()
+            return
         if name == "PASTE":
             self.cut_chain = False
             if ch:
@@ -2337,20 +2389,46 @@ class DebugUI:
             ed.put(y, 0, text, ed.A_red if kind == 1 else (ed.A_gut if kind == 2 else 0))
 
 
+# --------------------------------------------------------------------------- CLI
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Edit a Python source file in the terminal, or start with an empty buffer.",
+        epilog="Use -- before a filename that begins with '-'.",
+    )
+    parser.add_argument(
+        "items",
+        nargs="*",
+        metavar="FILE|+LINE[,COLUMN]",
+        help="file to open and optional initial cursor position (default: empty buffer)",
+    )
+    parser.add_argument("-d", "--debug", action="store_true", help="start in debugger mode")
+    parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {VERSION}")
+    return parser
+
+
+def parse_cli(argv: Sequence[str]) -> tuple[str | None, tuple[int, int] | None, bool]:
+    parser = build_parser()
+    args = parser.parse_args(list(argv))
+    files: list[str] = []
+    goto: tuple[int, int] | None = None
+    for item in args.items:
+        match = re.fullmatch(r"\+(\d+)(?:,(\d+))?", item)
+        if match:
+            if goto is not None:
+                parser.error("only one +LINE[,COLUMN] position may be specified")
+            goto = (int(match.group(1)), int(match.group(2) or 1))
+        else:
+            files.append(item)
+    if len(files) > 1:
+        parser.error("only one file can be opened at a time")
+    path = os.path.expanduser(files[0]) if files else None
+    return path, goto, args.debug
+
+
 # --------------------------------------------------------------------------- main
-def main(argv: list[str]) -> int:
-    goto, path, dbg = None, None, False
-    for a in argv[1:]:
-        m = re.fullmatch(r"\+(\d+)(?:,(\d+))?", a)
-        if m:
-            goto = (int(m.group(1)), int(m.group(2) or 1))
-        elif a in ("-d", "--debug"):
-            dbg = True
-        elif a in ("-h", "--help"):
-            print(__doc__)
-            return 0
-        elif a != "--":
-            path = a
+def main(argv: Sequence[str] | None = None) -> int:
+    raw_argv = list(sys.argv if argv is None else argv)
+    path, goto, dbg = parse_cli(raw_argv[1:])
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         print("nano-py needs a terminal.", file=sys.stderr)
         return 1

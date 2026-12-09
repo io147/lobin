@@ -1879,12 +1879,13 @@ def build_parser() -> argparse.ArgumentParser:
         "Run with no arguments to list your queue, or pipe URLs in to save them.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--db", type=Path, help="database file (default: $RLATER_DB or XDG data dir)")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("-D", "--db", type=Path, help="database file (default: $RLATER_DB or XDG data dir)")
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
 
     net = argparse.ArgumentParser(add_help=False)
     net.add_argument(
+        "-T",
         "--timeout",
         type=float,
         default=20.0,
@@ -1892,6 +1893,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="network timeout (default: 20)",
     )
     net.add_argument(
+        "-m",
         "--max-size",
         type=float,
         default=10.0,
@@ -1899,6 +1901,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="max page size (default: 10)",
     )
     net.add_argument(
+        "-U",
         "--user-agent",
         default=os.environ.get("RLATER_USER_AGENT", DEFAULT_UA),
         metavar="UA",
@@ -1939,8 +1942,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("-s", "--star", action="store_true", help="star the article")
     p.add_argument("-f", "--force", action="store_true", help="re-download if already saved")
-    p.add_argument("--title", help="override the detected title")
+    p.add_argument("-i", "--title", help="override the detected title")
     p.add_argument(
+        "-H",
         "--html",
         metavar="FILE",
         help="use this HTML ('-' = stdin) instead of downloading URL",
@@ -1968,10 +1972,10 @@ def build_parser() -> argparse.ArgumentParser:
         help_="list saved articles (default: unread queue)",
     )
     p.add_argument("-a", "--all", action="store_true", help="include archived")
-    p.add_argument("--archived", action="store_true", help="only archived")
+    p.add_argument("-A", "--archived", action="store_true", help="only archived")
     p.add_argument("-u", "--unread", action="store_true", help="only unread")
-    p.add_argument("--read", action="store_true", help="only already-read")
-    p.add_argument("--starred", action="store_true", help="only starred")
+    p.add_argument("-R", "--read", action="store_true", help="only already-read")
+    p.add_argument("-S", "--starred", action="store_true", help="only starred")
     p.add_argument(
         "-t",
         "--tag",
@@ -1979,22 +1983,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="filter by tag (repeat for AND)",
     )
-    p.add_argument("--site", help="filter by site name (substring)")
+    p.add_argument("-I", "--site", help="filter by site name (substring)")
     p.add_argument(
+        "-M",
         "--max-minutes",
         type=int,
         metavar="N",
         help="only articles up to N minutes long",
     )
     p.add_argument(
+        "-O",
         "--sort",
         choices=["newest", "oldest", "title", "longest", "shortest"],
         default="newest",
     )
     p.add_argument("-n", "--limit", type=int, default=0, metavar="N", help="max rows")
     p.add_argument("--ids", action="store_true", help="print only ids (for xargs)")
-    p.add_argument("--json", action="store_true", help="machine-readable output")
-    p.add_argument("--no-color", action="store_true")
+    p.add_argument("-J", "--json", action="store_true", help="machine-readable output")
+    p.add_argument("-N", "--no-color", action="store_true")
 
     p = command(
         "read",
@@ -2003,7 +2009,7 @@ def build_parser() -> argparse.ArgumentParser:
         help_="read articles in a pager (no id: next unread)",
     )
     p.add_argument("ids", nargs="*", metavar="ID", help="ids, ranges (3-7), or '-' for stdin")
-    p.add_argument("--pick", choices=["oldest", "newest", "random", "shortest"], default="oldest",
+    p.add_argument("-p", "--pick", choices=["oldest", "newest", "random", "shortest"], default="oldest",
                    help="which unread article to open when no id is given")  # fmt: skip
     p.add_argument("-w", "--width", type=int, help="wrap width (default: terminal width, max 80)")
     p.add_argument(
@@ -2013,14 +2019,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="number links and list them at the end",
     )
     p.add_argument(
+        "-P",
         "--no-pager",
         action="store_true",
         help="print to stdout instead of using a pager",
     )
-    p.add_argument("--no-color", action="store_true")
-    p.add_argument("--no-mark", action="store_true", help="don't mark as read")
-    p.add_argument("--archive", action="store_true", help="archive after reading")
-    p.add_argument("--raw", action="store_true", help="print stored Markdown, unwrapped")
+    p.add_argument("-c", "--no-color", action="store_true")
+    p.add_argument("-k", "--no-mark", action="store_true", help="don't mark as read")
+    p.add_argument("-C", "--archive", action="store_true", help="archive after reading")
+    p.add_argument("-W", "--raw", action="store_true", help="print stored Markdown, unwrapped")
 
     p = command("search", cmd_search, aliases=["s"], help_="full-text search (titles + bodies)")
     p.add_argument("query", nargs="+")
@@ -2030,7 +2037,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help='pass the query straight to FTS5 (AND/OR/NEAR, "phrases")',
     )
-    p.add_argument("--no-color", action="store_true")
+    p.add_argument("-L", "--no-color", action="store_true")
 
     for name, (_, past) in FLAG_ACTIONS.items():
         p = command(name, cmd_flag(name), help_=f"mark articles {past}")
@@ -2061,7 +2068,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = command("export", cmd_export, help_="export articles as JSON or Markdown")
     p.add_argument("ids", nargs="*", metavar="ID", help="default: everything not archived")
-    p.add_argument("--format", choices=["json", "markdown"], default="json")
+    p.add_argument("-F", "--format", choices=["json", "markdown"], default="json")
     p.add_argument("-o", "--out", help="file (json) or directory (markdown); default stdout")
     p.add_argument("-a", "--all", action="store_true", help="include archived")
 

@@ -172,6 +172,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     format_group = parser.add_mutually_exclusive_group()
     format_group.add_argument(
+        "-j",
         "--json",
         dest="format",
         action="store_const",
@@ -180,6 +181,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write JSON output (the default)",
     )
     format_group.add_argument(
+        "-c",
         "--csv",
         dest="format",
         action="store_const",
@@ -200,11 +202,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output path (default: beside the input file with the selected extension)",
     )
     parser.add_argument(
+        "-e",
         "--encoding",
         default="utf-8-sig",
         help="Input file encoding (default: utf-8-sig)",
     )
     parser.add_argument(
+        "-C",
         "--compact",
         action="store_true",
         help="Write compact JSON instead of indented JSON",

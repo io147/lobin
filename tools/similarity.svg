@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1012" viewBox="0 0 1500 1012">
+<defs><style>
+text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#e7edf7}.bg{fill:#0b1220}.card{fill:#131e30;stroke:#34445e;stroke-width:1.5}.chip{fill:#1b2a41;stroke:#49658e}.title{font-size:19px;font-weight:700}.sub{font-size:12px;fill:#aab8cf}.name{font-size:13px;font-weight:600}.score{font-size:11px;fill:#c7d2e4}.line{stroke:#6f94c8;stroke-width:1.2;opacity:.8}.accent{fill:#83d6c5}
+</style></defs>
+<rect class="bg" width="1500" height="1012"/>
+<text x="30" y="34" class="title">Similar Python script families</text>
+<text x="30" y="58" class="sub">174 files · 15051 pairs evaluated · reviewed into 9 job families</text>
+<rect class="card" x="24" y="78" width="1452" height="82" rx="10"/>
+<text class="title" x="42" y="105">Python package-to-single-file consolidators</text>
+<text class="sub" x="42" y="125">Both collapse Python packages into a distributable single file.</text>
+<rect class="chip" x="42" y="136" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="153">aziz.py</text>
+<rect class="chip" x="202" y="136" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="153">consolidate.py</text>
+<text class="score" x="1010" y="105">strongest pair: aziz.py ↔ consolidate.py · tokens 0.71 · shingles 0.61 · MinHash 0.56</text>
+<rect class="card" x="24" y="168" width="1452" height="112" rx="10"/>
+<text class="title" x="42" y="195">Unused-import analyzers and removers</text>
+<text class="sub" x="42" y="215">Find, report, and/or remove unused Python imports.</text>
+<rect class="chip" x="42" y="226" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="243">afk.py</text>
+<rect class="chip" x="202" y="226" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="243">zfk.py</text>
+<rect class="chip" x="362" y="226" width="222" height="25" rx="6"/>
+<text class="name" x="372" y="243">unused_import_detector.py</text>
+<rect class="chip" x="594" y="226" width="214" height="25" rx="6"/>
+<text class="name" x="604" y="243">unused_import_remover.py</text>
+<text class="score" x="1010" y="195">strongest pair: afk.py ↔ zfk.py · tokens 0.72 · shingles 0.55 · MinHash 0.53</text>
+<rect class="card" x="24" y="288" width="1452" height="112" rx="10"/>
+<text class="title" x="42" y="315">Python import movers/refactorers</text>
+<text class="sub" x="42" y="335">Refactor import statements and move imports between modules.</text>
+<rect class="chip" x="42" y="346" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="363">mi3.py</text>
+<rect class="chip" x="202" y="346" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="363">moveimports.py</text>
+<rect class="chip" x="362" y="346" width="150" height="25" rx="6"/>
+<text class="name" x="372" y="363">move_imports.py</text>
+<text class="score" x="1010" y="315">strongest pair: mi3.py ↔ moveimports.py · tokens 0.72 · shingles 0.42 · MinHash 0.41</text>
+<rect class="card" x="24" y="408" width="1452" height="112" rx="10"/>
+<text class="title" x="42" y="435">Cron schedule explainers</text>
+<text class="sub" x="42" y="455">Parse/explain cron expressions and report upcoming run times.</text>
+<rect class="chip" x="42" y="466" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="483">cron-explain.py</text>
+<rect class="chip" x="202" y="466" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="483">cron_explain.py</text>
+<rect class="chip" x="362" y="466" width="150" height="25" rx="6"/>
+<text class="name" x="372" y="483">cronwhy.py</text>
+<text class="score" x="1010" y="435">strongest pair: cron_explain.py ↔ cronwhy.py · tokens 0.43 · shingles 0.07 · MinHash 0.03</text>
+<rect class="card" x="24" y="528" width="1452" height="82" rx="10"/>
+<text class="title" x="42" y="555">Environment-variable auditors</text>
+<text class="sub" x="42" y="575">Reconcile environment/dotenv usage and configuration files.</text>
+<rect class="chip" x="42" y="586" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="603">env-audit.py</text>
+<rect class="chip" x="202" y="586" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="603">env_audit.py</text>
+<text class="score" x="1010" y="555">strongest pair: env-audit.py ↔ env_audit.py · tokens 0.37 · shingles 0.05 · MinHash 0.03</text>
+<rect class="card" x="24" y="618" width="1452" height="82" rx="10"/>
+<text class="title" x="42" y="645">Tree-sitter source/comment cleaners</text>
+<text class="sub" x="42" y="665">Clean source comments and whitespace using Tree-sitter support.</text>
+<rect class="chip" x="42" y="676" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="693">ts_cleaner.py</text>
+<rect class="chip" x="202" y="676" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="693">tscleaner.py</text>
+<text class="score" x="1010" y="645">strongest pair: ts_cleaner.py ↔ tscleaner.py · tokens 0.33 · shingles 0.15 · MinHash 0.12</text>
+<rect class="card" x="24" y="708" width="1452" height="82" rx="10"/>
+<text class="title" x="42" y="735">JSON-to-Markdown converters</text>
+<text class="sub" x="42" y="755">Render JSON data structures as Markdown tables/lists.</text>
+<rect class="chip" x="42" y="766" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="783">json2md.py</text>
+<rect class="chip" x="202" y="766" width="174" height="25" rx="6"/>
+<text class="name" x="212" y="783">json-to-markdown.py</text>
+<text class="score" x="1010" y="735">strongest pair: json2md.py ↔ json-to-markdown.py · tokens 0.31 · shingles 0.04 · MinHash 0.00</text>
+<rect class="card" x="24" y="798" width="1452" height="82" rx="10"/>
+<text class="title" x="42" y="825">XZ/LZMA compression toolkits</text>
+<text class="sub" x="42" y="845">Compress/decompress files and directories with XZ/LZMA formats.</text>
+<rect class="chip" x="42" y="856" width="150" height="25" rx="6"/>
+<text class="name" x="52" y="873">xztool.py</text>
+<rect class="chip" x="202" y="856" width="150" height="25" rx="6"/>
+<text class="name" x="212" y="873">xztools.py</text>
+<text class="score" x="1010" y="825">strongest pair: xztool.py ↔ xztools.py · tokens 0.38 · shingles 0.06 · MinHash 0.09</text>
+<rect class="card" x="24" y="888" width="1452" height="82" rx="10"/>
+<text class="title" x="42" y="915">PyPI package-name checkers</text>
+<text class="sub" x="42" y="935">Check package-name availability and similarity on PyPI.</text>
+<rect class="chip" x="42" y="946" width="166" height="25" rx="6"/>
+<text class="name" x="52" y="963">check_pypi_name.py</text>
+<rect class="chip" x="218" y="946" width="150" height="25" rx="6"/>
+<text class="name" x="228" y="963">pkgname.py</text>
+<text class="score" x="1010" y="915">strongest pair: check_pypi_name.py ↔ pkgname.py · tokens 0.50 · shingles 0.12 · MinHash 0.09</text>
+</svg>

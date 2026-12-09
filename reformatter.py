@@ -2853,17 +2853,21 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Python files or directories; defaults to broken*.py in the current directory.",
     )
     parser.add_argument(
+        "-d",
         "--dry-run",
+        "-c",
         "--check",
         action="store_true",
         help="Analyze and report changes without writing files.",
     )
     parser.add_argument(
+        "-f",
         "--force",
         action="store_true",
         help="Re-infer indentation even when a file already compiles.",
     )
     parser.add_argument(
+        "-b",
         "--beam-width",
         type=_positive_int,
         default=64,
@@ -2871,6 +2875,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Beam width for dataflow-guided indentation search (default: 64).",
     )
     parser.add_argument(
+        "-j",
         "--json",
         dest="json_output",
         action="store_true",
@@ -2878,6 +2883,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     hint_group = parser.add_mutually_exclusive_group()
     hint_group.add_argument(
+        "-i",
         "--indent-hints",
         dest="indent_hints",
         action="store_true",
@@ -2885,6 +2891,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Use retained source indentation as a weak search hint.",
     )
     hint_group.add_argument(
+        "-n",
         "--no-indent-hints",
         dest="indent_hints",
         action="store_false",
@@ -2893,6 +2900,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.set_defaults(indent_hints=True)
     parser.add_argument(
+        "-e",
         "--exclude-dir",
         action="append",
         default=[],

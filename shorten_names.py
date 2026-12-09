@@ -999,8 +999,8 @@ def build_parser() -> argparse.ArgumentParser:
     """Build the command-line argument parser."""
     parser = argparse.ArgumentParser(description="Shorten identifier names in a Python file or package.")
     parser.add_argument("path", help="a .py file or a package directory")
-    parser.add_argument("--no-backup", action="store_true", help="do not write .bak files")
-    parser.add_argument("--dry-run", action="store_true", help="analyze only, write nothing")
+    parser.add_argument("-n", "--no-backup", action="store_true", help="do not write .bak files")
+    parser.add_argument("-d", "--dry-run", action="store_true", help="analyze only, write nothing")
     parser.add_argument("-q", "--quiet", action="store_true", help="suppress per-file output")
     return parser
 
